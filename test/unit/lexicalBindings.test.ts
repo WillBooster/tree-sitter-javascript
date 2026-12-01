@@ -95,6 +95,84 @@ test('preserves contextual identifiers in values, var bindings, and lexical bind
 });
 
 test.each(['javascript', 'javascript_script'])(
+  'rejects bindings named let inside lexical destructuring in %s',
+  async (goal) => {
+    const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
+    try {
+      for (const name of ['let', String.raw`\u006cet`]) {
+        for (const pattern of [
+          `[${name}]`,
+          `{${name}}`,
+          `{${name} = 1}`,
+          `{x: [${name} = 1]}`,
+          `[...${name}]`,
+          `{...${name}}`,
+        ]) {
+          for (const source of [
+            `let ${pattern} = values;`,
+            `const ${pattern} = values;`,
+            `for (let ${pattern} = values;;) {}`,
+            `for (const ${pattern} of values) {}`,
+            `for (let ${pattern} in values) {}`,
+          ]) {
+            const tree = parser.parse(source)!;
+            try {
+              expect(tree.rootNode.hasError, source).toBe(true);
+            } finally {
+              tree.delete();
+            }
+          }
+        }
+
+        for (const source of [
+          `const {${name}: [x = fallback], get, set, of, ...rest} = values;`,
+          `for (const {${name}: x} of values) {}`,
+          `for (let [x, , ...[y]] = values;;) {}`,
+          ...(goal === 'javascript_script'
+            ? [`var [${name}] = values;`, `([${name}] = values);`, `let [x = ${name}] = values;`]
+            : []),
+        ]) {
+          const tree = parser.parse(source)!;
+          try {
+            expect(tree.rootNode.hasError, source).toBe(false);
+          } finally {
+            tree.delete();
+          }
+        }
+      }
+    } finally {
+      parser.delete();
+    }
+  }
+);
+
+test.each(['javascript', 'javascript_script'])(
+  'respects the source goal and function context for lexical patterns in %s',
+  async (goal) => {
+    const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
+    const module = goal === 'javascript';
+    try {
+      for (const [source, hasError] of [
+        ['const [[yield]] = values;', module],
+        ['const { x: [yield], await } = values;', module],
+        ['function* read() { const [[yield]] = values; }', true],
+        ['async function read() { const { x: [await] } = values; }', true],
+        ['const { yield: x, await: y, class: z, true: t } = values;', false],
+      ] as const) {
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError, source).toBe(hasError);
+        } finally {
+          tree.delete();
+        }
+      }
+    } finally {
+      parser.delete();
+    }
+  }
+);
+
+test.each(['javascript', 'javascript_script'])(
   'ends uninitialized declarations before a following line in %s',
   async (goal) => {
     const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
