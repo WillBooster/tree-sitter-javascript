@@ -1330,7 +1330,12 @@ module.exports = grammar({
 
     _binding_yield: () => 'yield',
 
-    _lexical_pattern_contextual: () => choice(...MEMBER_MODIFIERS, 'async', 'of', 'using', sym('_async_keyword')),
+    _lexical_pattern_contextual: () =>
+      choice(
+        ...MEMBER_MODIFIERS,
+        ...CONTEXTUAL_KEYWORDS.filter((word) => word !== 'let' && word !== 'await'),
+        sym('_async_keyword')
+      ),
 
     _lexical_pattern_identifier: ($) =>
       choice(reserved('lexical_pattern', $.identifier), alias($._lexical_pattern_contextual, $.identifier)),
