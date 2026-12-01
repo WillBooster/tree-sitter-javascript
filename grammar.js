@@ -259,7 +259,10 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   rules: {
-    program: ($) => seq(optional($.hash_bang_line), repeat($._statement)),
+    program: ($) => seq(optional($.hash_bang_line), repeat(choice($._statement, $._module_declaration))),
+
+    _module_declaration: ($) =>
+      prec.right(seq(choice($.import_statement, $.export_statement), optional(sym('_statement_boundary')))),
 
     _statement: ($) => prec.right(seq($.statement, optional(sym('_statement_boundary')))),
 
@@ -375,8 +378,6 @@ module.exports = grammar({
 
     statement: ($) =>
       choice(
-        $.export_statement,
-        $.import_statement,
         $.debugger_statement,
         $.expression_statement,
         $.declaration,
@@ -1754,7 +1755,7 @@ module.exports = grammar({
       reserved(
         'properties',
         choice(
-          aliasWithAsyncKeyword(choice($.identifier, $._reserved_identifier), sym('property_identifier')),
+          aliasWithAsyncKeyword(choice($.identifier, $._reserved_identifier, 'export'), sym('property_identifier')),
           $.private_property_identifier,
           $.string,
           $.number,
