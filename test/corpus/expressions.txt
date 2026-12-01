@@ -1593,7 +1593,7 @@ await (x)?.y;
 await [x][0];
 o.await(1);
 x = { await: 1 };
-const { await } = obj;
+const { await: result } = obj;
 
 ---
 
@@ -1632,7 +1632,7 @@ const { await } = obj;
       (object (pair (property_identifier) (number)))))
   (lexical_declaration
     (variable_declarator
-      (object_pattern (shorthand_property_identifier_pattern))
+      (object_pattern (pair_pattern (property_identifier) (identifier)))
       (identifier))))
 
 ============================================
