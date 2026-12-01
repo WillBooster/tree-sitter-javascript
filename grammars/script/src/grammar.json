@@ -11623,6 +11623,10 @@
                       "name": "identifier"
                     },
                     {
+                      "type": "STRING",
+                      "value": "export"
+                    },
+                    {
                       "type": "SYMBOL",
                       "name": "_yield_identifier"
                     },

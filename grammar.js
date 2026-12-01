@@ -1736,6 +1736,7 @@ module.exports = grammar({
           aliasWithAsyncKeyword(
             choice(
               $.identifier,
+              'export',
               sym('_yield_identifier'),
               $._escaped_let,
               ...CONTEXTUAL_KEYWORDS.map((word) =>
