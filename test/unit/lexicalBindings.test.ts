@@ -147,6 +147,32 @@ test.each(['javascript', 'javascript_script'])(
 );
 
 test.each(['javascript', 'javascript_script'])(
+  'respects the source goal and function context for lexical patterns in %s',
+  async (goal) => {
+    const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
+    const module = goal === 'javascript';
+    try {
+      for (const [source, hasError] of [
+        ['const [[yield]] = values;', module],
+        ['const { x: [yield], await } = values;', module],
+        ['function* read() { const [[yield]] = values; }', true],
+        ['async function read() { const { x: [await] } = values; }', true],
+        ['const { yield: x, await: y, class: z, true: t } = values;', false],
+      ] as const) {
+        const tree = parser.parse(source)!;
+        try {
+          expect(tree.rootNode.hasError, source).toBe(hasError);
+        } finally {
+          tree.delete();
+        }
+      }
+    } finally {
+      parser.delete();
+    }
+  }
+);
+
+test.each(['javascript', 'javascript_script'])(
   'ends uninitialized declarations before a following line in %s',
   async (goal) => {
     const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));

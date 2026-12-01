@@ -52,6 +52,8 @@ const RESERVED_WORDS = [
   'with',
 ];
 const NAMED_RESERVED_WORDS = new Set(['this', 'super', 'true', 'false', 'null']);
+const RESERVED_WORD_TOKENS = RESERVED_WORDS.map((word) => (NAMED_RESERVED_WORDS.has(word) ? sym(word) : word));
+const LEXICAL_WORDS = [...RESERVED_WORDS, 'let'];
 
 const MEMBER_MODIFIERS = ['get', 'set', 'static'];
 const CONTEXTUAL_KEYWORDS = ['async', 'await', 'let', 'of', 'using'];
@@ -145,7 +147,8 @@ module.exports = grammar({
 
   reserved: {
     global: () => RESERVED_WORDS,
-    lexical: ($) => [...RESERVED_WORDS, 'let', $._escaped_let],
+    lexical: ($) => [...LEXICAL_WORDS, $._escaped_let],
+    lexical_pattern: ($) => [...LEXICAL_WORDS, $._escaped_let, $._binding_await, $._binding_yield],
     properties: () => [],
   },
 
@@ -192,6 +195,9 @@ module.exports = grammar({
     $._object_rest_target,
     $._lexical_binding,
     $._lexical_shorthand,
+    $._lexical_pattern_contextual,
+    $._lexical_pattern_identifier,
+    $._lexical_pattern_binding,
   ],
 
   precedences: ($) => [
@@ -330,10 +336,7 @@ module.exports = grammar({
         $.identifier,
         $.string,
         // `this`, `super`, `true`, `false`, and `null` are named rules, and a bare string would make them non-terminals.
-        alias(
-          choice(...RESERVED_WORDS.map((word) => (NAMED_RESERVED_WORDS.has(word) ? sym(word) : word))),
-          $.identifier
-        )
+        alias(choice(...RESERVED_WORD_TOKENS), $.identifier)
       ),
 
     declaration: ($) =>
@@ -1323,6 +1326,17 @@ module.exports = grammar({
     _lexical_destructuring_pattern: ($) =>
       choice(alias($._lexical_object_pattern, $.object_pattern), alias($._lexical_array_pattern, $.array_pattern)),
 
+    _binding_await: () => 'await',
+
+    _binding_yield: () => 'yield',
+
+    _lexical_pattern_contextual: () => choice(...MEMBER_MODIFIERS, 'async', 'of', 'using', sym('_async_keyword')),
+
+    _lexical_pattern_identifier: ($) =>
+      choice(reserved('lexical_pattern', $.identifier), alias($._lexical_pattern_contextual, $.identifier)),
+
+    _lexical_pattern_binding: ($) => choice($._lexical_pattern_identifier, $._lexical_destructuring_pattern),
+
     _lexical_object_pattern: ($) =>
       objectPattern(
         choice(
@@ -1335,32 +1349,44 @@ module.exports = grammar({
 
     _lexical_shorthand: ($) =>
       choice(
-        reserved('lexical', alias($.identifier, sym('shorthand_property_identifier_pattern'))),
+        reserved('lexical_pattern', alias($.identifier, sym('shorthand_property_identifier_pattern'))),
+        alias($._lexical_pattern_contextual, sym('shorthand_property_identifier_pattern'))
+      ),
+
+    // These keys share a lexer state with binding shorthands, so accepting reserved words through the property
+    // word set would also permit them as bound names. The explicit keyword route requires a following colon.
+    _lexical_pattern_property: ($) =>
+      choice(
         alias(
           choice(
-            ...MEMBER_MODIFIERS,
-            'async',
-            'of',
-            'using',
-            sym('_async_keyword'),
-            sym('_await_identifier'),
-            sym('_yield_identifier')
+            reserved('lexical_pattern', $.identifier),
+            ...RESERVED_WORD_TOKENS,
+            'export',
+            'let',
+            $._escaped_let,
+            $._binding_await,
+            $._binding_yield,
+            $._lexical_pattern_contextual
           ),
-          sym('shorthand_property_identifier_pattern')
-        )
+          sym('property_identifier')
+        ),
+        $.private_property_identifier,
+        $.string,
+        $.number,
+        $.computed_property_name
       ),
 
     _lexical_pair_pattern: ($) =>
       seq(
-        field('key', $._property_name),
+        field('key', $._lexical_pattern_property),
         ':',
-        field('value', choice($._lexical_binding, alias($._lexical_binding_default, $.assignment_pattern)))
+        field('value', choice($._lexical_pattern_binding, alias($._lexical_binding_default, $.assignment_pattern)))
       ),
 
     _lexical_object_default: ($) => seq(field('left', $._lexical_shorthand), '=', field('right', $.expression)),
 
     _lexical_array_pattern: ($) => {
-      const element = choice($._lexical_binding, alias($._lexical_binding_default, $.assignment_pattern));
+      const element = choice($._lexical_pattern_binding, alias($._lexical_binding_default, $.assignment_pattern));
       return seq(
         '[',
         repeat(seq(optional(element), ',')),
@@ -1369,11 +1395,11 @@ module.exports = grammar({
       );
     },
 
-    _lexical_binding_default: ($) => seq(field('left', $._lexical_binding), '=', field('right', $.expression)),
+    _lexical_binding_default: ($) => seq(field('left', $._lexical_pattern_binding), '=', field('right', $.expression)),
 
-    _lexical_object_rest: ($) => seq('...', choice(reserved('lexical', $.identifier), alias('of', $.identifier))),
+    _lexical_object_rest: ($) => seq('...', $._lexical_pattern_identifier),
 
-    _lexical_array_rest: ($) => seq('...', $._lexical_binding),
+    _lexical_array_rest: ($) => seq('...', $._lexical_pattern_binding),
 
     _destructuring_pattern: ($) => choice($.object_pattern, $.array_pattern),
 
