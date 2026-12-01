@@ -31,8 +31,7 @@ requires that runtime ABI; the upstream runtime rejects it. This package is test
 the package. Choose `tree-sitter-javascript.wasm` for the Module goal, or
 `tree-sitter-javascript_script.wasm` for the Script goal. The source goal comes from the host or file type;
 `.mjs` uses Module and `.cjs` uses Script, while `.js` depends on the host. For example, `await\nvalue` is one
-await expression in a Module and two identifier statements in a Script. Both languages preserve the same node
-schema. As with other tree-sitter grammars, parsing does not enforce every ECMAScript early error.
+await expression in a Module and two identifier statements in a Script. Only Module accepts static import and export declarations, and they must appear at the top level. As with other tree-sitter grammars, parsing does not enforce every ECMAScript early error.
 For the native CLI, select Script with `tree-sitter parse --grammar-path grammars/script`.
 
 ```js

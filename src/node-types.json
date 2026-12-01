@@ -244,10 +244,6 @@
         "named": true
       },
       {
-        "type": "export_statement",
-        "named": true
-      },
-      {
         "type": "expression_statement",
         "named": true
       },
@@ -261,10 +257,6 @@
       },
       {
         "type": "if_statement",
-        "named": true
-      },
-      {
-        "type": "import_statement",
         "named": true
       },
       {
@@ -2483,7 +2475,15 @@
       "required": false,
       "types": [
         {
+          "type": "export_statement",
+          "named": true
+        },
+        {
           "type": "hash_bang_line",
+          "named": true
+        },
+        {
+          "type": "import_statement",
           "named": true
         },
         {

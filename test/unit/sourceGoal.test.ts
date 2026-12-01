@@ -138,3 +138,29 @@ yield / other / g;`;
     parser.delete();
   }
 });
+
+test('accepts static import and export declarations only at module top level', () => {
+  for (const language of [moduleLanguage, scriptLanguage]) {
+    const parser = new Parser().setLanguage(language);
+    try {
+      for (const declaration of ["import 'pkg';", 'export {};']) {
+        for (const source of [declaration, `{ ${declaration} }`, `function f(){ ${declaration} }`]) {
+          const tree = parser.parse(source)!;
+          try {
+            expect(tree.rootNode.hasError, source).toBe(language === scriptLanguage || source !== declaration);
+          } finally {
+            tree.delete();
+          }
+        }
+      }
+      const controls = parser.parse("function load(){ return import('pkg'); } const obj = { export: 1 };")!;
+      try {
+        expect(controls.rootNode.hasError).toBe(false);
+      } finally {
+        controls.delete();
+      }
+    } finally {
+      parser.delete();
+    }
+  }
+});
