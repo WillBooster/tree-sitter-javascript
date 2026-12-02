@@ -24,3 +24,15 @@ const b = <X title=' 	&#x20;'/>;
         attribute: (jsx_attribute
           (property_identifier)
           (string (string_fragment) (html_character_reference)))))))
+
+===============================================
+Legacy decimal fractions and exponents
+===============================================
+
+[008.5, 0009e+2, 00178.5e-2];
+
+----
+
+(program
+  (expression_statement
+    (array (number) (number) (number))))
