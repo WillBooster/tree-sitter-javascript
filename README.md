@@ -18,11 +18,11 @@ This fork fixes parsing bugs and raises conformance with [ECMAScript (ECMA-262)]
 ## Support Scope
 
 This fork maintains only full parsing, optimized for binary size and parse speed: valid code as found in real-world
-projects yields a correct tree, other valid code yields a correct tree or one with `ERROR` or `MISSING` nodes, and any
-input parses without crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or
-`MISSING` nodes. Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are
-shipped. Node types, field names, and the trees that error recovery produces may change; such changes are released as
-new major versions.
+projects yields a correct tree, rare valid syntax whose support would noticeably grow the parser may instead yield
+`ERROR` or `MISSING` nodes, and valid code never yields an incorrect tree without them. Any input parses without
+crashing, hanging, or taking more than linear time. Invalid input may parse without `ERROR` or `MISSING` nodes.
+Incremental parsing is not supported, and no queries (highlights, locals, injections, tags) are shipped. Node types,
+field names, and the trees that error recovery produces may change; such changes are released as new major versions.
 
 ## Usage
 
@@ -121,8 +121,8 @@ and the release build regenerate the parsers before compiling them.
 `bun run test` runs:
 
 - the corpus in `test/corpus`, with the native build and with the Wasm build (the first run downloads the WASI SDK);
-- a check that the real-world JavaScript files in `examples/`, the checked-in ones and those of the cloned repository,
-  fail to parse exactly as listed in `script/known-failures.txt`. The first run clones the repository. The example
+- a check that the real-world JavaScript files in `examples/`, the checked-in ones and those of the cloned repositories,
+  fail to parse exactly as listed in `script/known-failures.txt`. The first run clones the repositories. Each example
   repository is pinned to a commit in `script/parse-examples`. After a grammar change or a moved pin alters that list,
   `script/parse-examples` rewrites it; review its diff before committing;
 - a performance check (`test/unit/performance.test.ts`) that recovering from an error on each line takes linear time

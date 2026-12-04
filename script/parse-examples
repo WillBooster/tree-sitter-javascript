@@ -13,17 +13,25 @@ fi
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Patterns after the commit (gitignore syntax) limit the checkout to those files, and only their contents are
+# downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
-    fi
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ ! -d $dir/.git ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  git -C "$dir" config remote.origin.url "$url"
+  local filter=
+  if (($# > 0)); then
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+    filter=--filter=blob:none
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if git -C "$dir" fetch -q --depth=1 ${filter:+"$filter"} origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +39,7 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
+    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -42,7 +50,23 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4
+# Node.js CommonJS tooling
+clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4 # Artistic-2.0
+# React application code with JSX
+clone wp-calypso https://github.com/Automattic/wp-calypso d59743846231d6feb8413472a075905f165bb376 \
+  '/client/**/*.js' '/client/**/*.jsx' '!/client/**/test/**' \
+  '!/client/components/localized-moment/moment-locale-loaders.js' '!/client/lib/flags/flag-urls.js' # GPL-2.0
+# Modern ESM browser code
+clone three.js https://github.com/mrdoob/three.js a8286671df8512f3088c83a9460f8757eb903109 \
+  '/src/**/*.js' '/examples/jsm/**/*.js' '!/examples/jsm/libs/**' \
+  '!/examples/jsm/loaders/materialx/MaterialXNodeInterfaceRegistry.js' # MIT
+# A bundler written in JavaScript
+clone webpack https://github.com/webpack/webpack c4a68fd37ac6cee5ffa43e4a0d61e19c6373ef9b \
+  '/lib/**/*.js' '!/lib/*/data.js' '!/lib/javascript/field-goals.js' '!/lib/javascript/parse-error-codes.js' \
+  '!/lib/javascript/syntax-printer-data.js' '!/lib/util/internalSerializables.js' # MIT
+# Legacy jQuery and Backbone browser code
+clone wordpress-develop https://github.com/WordPress/wordpress-develop 95c9c2998b1750a5335764829ae984c68504bc22 \
+  '/src/js/**/*.js' '!/src/js/_enqueues/vendor/**' # GPL-2.0
 
 files=$(mktemp)
 output=$(mktemp)

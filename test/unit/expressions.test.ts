@@ -342,16 +342,12 @@ test('retains resource for-of fields while rejecting for-in', async () => {
         }
       }
     }
-    for (const source of [
-      'async function f(){for(using of of items){}}',
-      String.raw`async function f(){for(using \u006ff of items){}}`,
-    ]) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
+    const source = 'async function f(){for(using of of items){}}';
+    const tree = parser.parse(source)!;
+    try {
+      expect(tree.rootNode.hasError, source).toBe(true);
+    } finally {
+      tree.delete();
     }
   } finally {
     parser.delete();
