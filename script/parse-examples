@@ -52,6 +52,12 @@ export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 # Node.js CommonJS tooling
 clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4 # Artistic-2.0
+# HTTP servers and async middleware
+clone express https://github.com/expressjs/express 43fca52d28a422c8be48fd489cbd4f2d6152bab6 '/lib/**/*.js' # MIT
+clone koa https://github.com/koajs/koa 2862e789fc20232aa7ee30a4c99a71862cc8f580 '/lib/**/*.js' # MIT
+# A forum application exercising route registration, controllers, and middleware
+clone nodebb https://github.com/NodeBB/NodeBB a89df81fc587d23e78893f39ab05ce2b3aa4d008 \
+  '/src/routes/**/*.js' '/src/controllers/**/*.js' '/src/middleware/**/*.js' # GPL-3.0
 # React application code with JSX
 clone wp-calypso https://github.com/Automattic/wp-calypso d59743846231d6feb8413472a075905f165bb376 \
   '/client/**/*.js' '/client/**/*.jsx' '!/client/**/test/**' \
