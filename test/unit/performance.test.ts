@@ -5,8 +5,6 @@ import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import treeSitterJson from '../../tree-sitter.json';
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
 // The Wasm build is the one the package ships.
 const WasmPath = path.join(Root, 'tree-sitter-javascript.wasm');
@@ -30,7 +28,7 @@ for (const grammar of treeSitterJson.grammars) {
       ...(grammar['external-files'] ?? []),
     ];
     expect(
-      Math.max(generationInputMtime(Root), mtime('grammar.js'), mtime(path.join(grammar.path, 'grammar.js'))) >
+      Math.max(mtime('tree-sitter.json'), mtime('grammar.js'), mtime(path.join(grammar.path, 'grammar.js'))) >
         mtime(parserPath),
       'generation inputs changed after parser generation; run `bun run build/ci`'
     ).toBe(false);
