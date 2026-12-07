@@ -29,7 +29,7 @@ field names, and the trees that error recovery produces may change; such changes
 The npm package ships two languages for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers. The parser carries the ABI number of WillBooster/tree-sitter (`0x5742000e`), so it
-requires that runtime ABI; the upstream runtime rejects it. This package is tested with runtime 28.0.0, and its optional peer dependency requires 26.3.0 through 28.x. In Node.js and Bun, load it from
+requires that runtime ABI; the upstream runtime rejects it. This package is tested with runtime 33.3.1, and its optional peer dependency requires 26.3.0 through 28.x or 33.3.1 through 33.x. In Node.js and Bun, load it from
 the package. Choose `tree-sitter-javascript.wasm` for the Module goal, or
 `tree-sitter-javascript_script.wasm` for the Script goal. The source goal comes from the host or file type;
 `.mjs` uses Module and `.cjs` uses Script, while `.js` depends on the host. For example, `await\nvalue` is one
@@ -82,10 +82,10 @@ array/formal and object-rest extension hooks. Their external scanners can includ
 characters and escapes and JSX text for the tokens they pass it. The crate ships `tree-sitter.json` too.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-javascript) and the
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime with the matching ABI. The tested version is 28.0.0:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime with the matching ABI. The tested version is 33.3.1:
 
 ```sh
-cargo add willbooster-tree-sitter@28.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-javascript --rename tree-sitter-javascript
 ```
 
@@ -111,12 +111,7 @@ locked in `Cargo.lock` (`script/tree-sitter`), whose generator and runtime have 
 `script/fork-cli` downloads that CLI into `.tmp/` from its GitHub Release on first use, or builds it with `cargo` when
 the download fails or the release has no binary that runs here.
 
-`bun run generate` records a fresh generation profile from the applicable `test/corpus` cases and Git-tracked
-files in `examples/`, then generates compact parser tables. The parser also embeds metadata from `tree-sitter.json`. After changing a grammar,
-`tree-sitter.json`, a corpus case, or a tracked example,
-regenerate and commit the affected grammar's `src/` directory. Stage added or removed examples with `git add -A examples` before generation so the profile uses the intended file list.
-Profiles in `.tmp/generation-profiles/` are temporary and must not be committed. `bun run build-wasm`, `bun run build/ci`,
-and the release build regenerate the parsers before compiling them.
+After changing the grammar or `tree-sitter.json`, run `bun run generate` and commit `src/` and `grammars/script/src/`. The Wasm build regenerates the parser sources before compilation.
 
 `bun run test` runs:
 
