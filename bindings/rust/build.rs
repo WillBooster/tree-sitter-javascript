@@ -1,3 +1,5 @@
+mod native_pgo;
+
 fn main() {
     let src_dir = std::path::Path::new("src");
 
@@ -28,10 +30,13 @@ fn main() {
     }
 
     let script_dir = std::path::Path::new("grammars/script/src");
-    for name in ["parser.c", "scanner.c"] {
-        let path = script_dir.join(name);
-        c_config.file(&path);
+    let script_sources = [script_dir.join("parser.c"), script_dir.join("scanner.c")];
+    for path in &script_sources {
         println!("cargo:rerun-if-changed={}", path.display());
+    }
+    let profile = std::path::Path::new("bindings/rust/native-pgo-javascript_script.proftext");
+    if !native_pgo::add_objects(&mut c_config, &script_sources, "z", profile) {
+        c_config.files(&script_sources);
     }
 
     println!("cargo:rerun-if-changed=src/function_context.h");
