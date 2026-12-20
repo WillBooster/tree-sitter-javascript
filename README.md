@@ -30,7 +30,7 @@ recovery produces may change; such changes are released as new major versions.
 The npm package ships two languages for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
 browsers, and Cloudflare Workers. The parser carries the ABI number of WillBooster/tree-sitter (`0x57420015`), so it
-requires that runtime ABI; the upstream runtime rejects it. This package is tested with runtime 36.0.3, and its optional peer dependency requires 33.4.0 through 33.x or 36.0.3 through 36.x. In Node.js and Bun, load it from
+requires that runtime ABI; the upstream runtime rejects it. This package is tested with runtime 37.0.0, and its optional peer dependency requires 33.4.0 through 33.x, 36.0.3 through 36.x, or 37.x. In Node.js and Bun, load it from
 the package. Choose `tree-sitter-javascript.wasm` for the Module goal, or
 `tree-sitter-javascript_script.wasm` for the Script goal. The source goal comes from the host or file type;
 `.mjs` uses Module and `.cjs` uses Script, while `.js` depends on the host. For example, `await\nvalue` is one
@@ -83,10 +83,10 @@ array/formal and object-rest extension hooks. Their external scanners can includ
 characters and escapes and JSX text for the tokens they pass it. The crate ships `tree-sitter.json` too.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-javascript) and the
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime with the matching ABI. The tested version is 36.0.3:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime with the matching ABI. The tested version is 37.0.0:
 
 ```sh
-cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
+cargo add willbooster-tree-sitter@37.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-javascript --rename tree-sitter-javascript
 ```
 
