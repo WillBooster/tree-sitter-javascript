@@ -6984,34 +6984,30 @@
       }
     },
     "await_expression": {
-      "type": "PREC_DYNAMIC",
-      "value": 3,
+      "type": "PREC_RIGHT",
+      "value": "unary_void",
       "content": {
-        "type": "PREC_RIGHT",
-        "value": "unary_void",
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_await_keyword"
-              },
-              "named": false,
-              "value": "await"
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_await_keyword"
             },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_unary_operand"
-              },
-              "named": true,
-              "value": "expression"
-            }
-          ]
-        }
+            "named": false,
+            "value": "await"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_unary_operand"
+            },
+            "named": true,
+            "value": "expression"
+          }
+        ]
       }
     },
     "member_expression": {

@@ -1165,10 +1165,7 @@ module.exports = grammar({
       ),
 
     await_expression: ($) =>
-      prec.dynamic(
-        3,
-        prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression)))
-      ),
+      prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression))),
 
     member_expression: ($) =>
       prec(
