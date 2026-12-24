@@ -153,13 +153,6 @@ module.exports = grammar({
     $._rest_pattern,
     $._constructor,
     $._constructor_chain_base,
-    $._assignment_call_callee,
-    $._call_callee,
-    $._assignment_call_primary,
-    $._simple_target_expression,
-    $._simple_target_primary,
-    $._call_target_expression,
-    $._call_target_primary,
   ],
 
   inline: ($) => [
@@ -224,25 +217,17 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$._simple_target_primary, $._non_rest_pattern],
-    [$._primary_atom, $._simple_target_primary, $._non_rest_pattern],
     [$._class_heritage_expression, $._class_heritage_call],
     [$.for_in_clause, $._primary_atom],
     [$._primary_atom, $.rest_pattern],
     [$._primary_atom, $._object_rest_pattern],
     [$._primary_atom, $._non_rest_pattern],
     [$.arrow_function, $._primary_atom],
-    [$._assignment_call_primary, $._classic_call_target],
-    [$._assignment_call_primary, $._simple_target_primary, $._non_rest_pattern],
-    [$._non_assignment_call_primary, $._non_rest_pattern],
-    [$._non_assignment_call_primary, $._object_rest_pattern],
-    [$.for_in_clause, $._non_assignment_call_primary],
-    [$._non_assignment_call_primary, $.rest_pattern],
+    [$.for_in_clause, $.primary_expression],
+    [$.primary_expression, $.rest_pattern],
+    [$.primary_expression, $._object_rest_pattern],
+    [$.primary_expression, $._non_rest_pattern],
     [$._local_export_specifier, $._module_export_name],
-    [$._assignment_call_primary, $.rest_pattern],
-    [$._assignment_call_primary, $._object_rest_pattern],
-    [$._assignment_call_primary, $._non_rest_pattern],
-    [$._assignment_call_primary, $.for_in_clause],
     [$.array, $.array_pattern],
     [$.object, $.object_pattern],
     [$.assignment_expression, $._non_rest_pattern],
@@ -509,14 +494,7 @@ module.exports = grammar({
         choice(
           seq(
             choice(
-              field(
-                'left',
-                choice(
-                  $._lhs_expression,
-                  alias($._parenthesized_simple_target, $.parenthesized_expression),
-                  alias($._parenthesized_call_target, $.parenthesized_expression)
-                )
-              ),
+              field('left', choice($._lhs_expression, $.parenthesized_expression)),
               seq(
                 field('kind', 'var'),
                 field('left', choice($.identifier, alias('of', $.identifier), $._destructuring_pattern)),
@@ -638,14 +616,16 @@ module.exports = grammar({
 
     _unary_operand: ($) => choice($.primary_expression, $.await_expression, $.unary_expression, $.update_expression),
 
-    // Calls in `_assignment_call_primary` chains can be classic call assignment targets; the other chains contain an
-    // optional chain or start with an arrow function. Keeping the two disjoint lets the tokens read so far decide every
-    // chain, where overlapping chains would split the parse at every call until its arguments end.
     primary_expression: ($) =>
-      choice(alias($._assignment_call_primary, $.primary_expression), $._non_assignment_call_primary),
-
-    _non_assignment_call_primary: ($) =>
-      choice($.member_expression, $.subscript_expression, $.call_expression, $.arrow_function),
+      choice(
+        $._primary_atom,
+        $.new_expression,
+        alias($._argumentless_new_expression, $.new_expression),
+        $.call_expression,
+        $.member_expression,
+        $.subscript_expression,
+        $.arrow_function
+      ),
 
     yield_expression: ($) =>
       prec.right(
@@ -972,82 +952,11 @@ module.exports = grammar({
     /** Ordinary, comma-permitted parameters. Overrides must exclude rest forms. */
     _formal_parameter: ($) => choice(alias($._non_rest_pattern, $.pattern), $.assignment_pattern),
 
-    _call_callee: ($) => $.primary_expression,
-
     optional_chain: () => '?.',
 
-    call_expression: ($) =>
-      choice(
-        prec('call', seq(field('function', $._non_assignment_call_primary), field('arguments', $.arguments))),
-        prec(
-          'template_call',
-          seq(
-            field('function', $._non_assignment_call_primary),
-            field('arguments', alias($._tagged_template_string, $.template_string))
-          )
-        ),
-        prec(
-          'member',
-          seq(
-            field('function', alias($._call_callee, $.expression)),
-            field('optional_chain', $.optional_chain),
-            field('arguments', $.arguments)
-          )
-        )
-      ),
+    call_expression: ($) => callExpression($, $.primary_expression, $.primary_expression),
 
     _primary_atom: ($) => primaryAtom($, $._reserved_identifier),
-
-    _assignment_call: ($) =>
-      prec(
-        'call',
-        seq(field('function', alias($._assignment_call_callee, $.expression)), field('arguments', $.arguments))
-      ),
-
-    _assignment_call_callee: ($) => alias($._assignment_call_primary, $.primary_expression),
-
-    _assignment_call_primary: ($) =>
-      choice(
-        $._primary_atom,
-        $.new_expression,
-        alias($._argumentless_new_expression, $.new_expression),
-        alias($._assignment_call, $.call_expression),
-        alias($._assignment_member, $.member_expression),
-        alias($._assignment_subscript, $.subscript_expression),
-        alias($._assignment_tag, $.call_expression),
-        alias($._constructor_import, $.call_expression)
-      ),
-
-    _assignment_member: ($) =>
-      prec(
-        'member',
-        seq(
-          field('object', alias($._assignment_call_callee, $.expression)),
-          '.',
-          field(
-            'property',
-            choice(
-              $.private_property_identifier,
-              reserved('properties', alias($.identifier, sym('property_identifier')))
-            )
-          )
-        )
-      ),
-
-    _assignment_subscript: ($) =>
-      prec.right(
-        'member',
-        seq(field('object', alias($._assignment_call_callee, $.expression)), '[', field('index', $._expressions), ']')
-      ),
-
-    _assignment_tag: ($) =>
-      prec(
-        'template_call',
-        seq(
-          field('function', alias($._assignment_call_primary, $.primary_expression)),
-          field('arguments', alias($._tagged_template_string, $.template_string))
-        )
-      ),
 
     new_expression: ($) =>
       prec(
@@ -1167,116 +1076,40 @@ module.exports = grammar({
     await_expression: ($) =>
       prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression))),
 
-    member_expression: ($) =>
-      prec(
-        'member',
-        seq(
-          choice(
-            seq(
-              field('object', choice(alias($._call_callee, $.expression), $.import)),
-              field('optional_chain', $.optional_chain)
-            ),
-            seq(field('object', choice($._non_assignment_call_primary, $.import)), '.')
-          ),
-          field(
-            'property',
-            choice(
-              $.private_property_identifier,
-              reserved('properties', alias($.identifier, sym('property_identifier')))
-            )
-          )
-        )
-      ),
+    member_expression: ($) => memberExpression($, $.primary_expression),
 
-    subscript_expression: ($) =>
-      prec.right(
-        'member',
-        seq(
-          choice(
-            seq(field('object', alias($._call_callee, $.expression)), field('optional_chain', $.optional_chain)),
-            field('object', $._non_assignment_call_primary)
-          ),
-          '[',
-          field('index', $._expressions),
-          ']'
-        )
-      ),
+    subscript_expression: ($) => subscriptExpression($, $.primary_expression),
 
     _lhs_expression: ($) =>
       choice(
         $.member_expression,
         $.subscript_expression,
-        alias($._assignment_member, $.member_expression),
-        alias($._assignment_subscript, $.subscript_expression),
         $._identifier,
         aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
         $._destructuring_pattern
       ),
 
-    _simple_target_expression: ($) => alias($._simple_target_primary, $.primary_expression),
-
-    _simple_target_primary: ($) =>
-      choice(
-        $._identifier,
-        aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
-        alias($._assignment_member, $.member_expression),
-        alias($._assignment_subscript, $.subscript_expression),
-        alias($._parenthesized_simple_target, $.parenthesized_expression)
-      ),
-
-    _parenthesized_simple_target: ($) => seq('(', alias($._simple_target_expression, $.expression), ')'),
-
-    _call_target_expression: ($) => alias($._call_target_primary, $.primary_expression),
-
-    _call_target_primary: ($) => $._classic_call_target,
-
-    _parenthesized_call_target: ($) => seq('(', alias($._call_target_expression, $.expression), ')'),
-
-    _classic_call_target: ($) =>
-      choice(
-        alias($._assignment_call, $.call_expression),
-        alias($._parenthesized_call_target, $.parenthesized_expression)
-      ),
-
     assignment_expression: ($) =>
       prec.right(
         'assign',
-        seq(
-          field(
-            'left',
-            choice(
-              alias($._parenthesized_simple_target, $.parenthesized_expression),
-              $._lhs_expression,
-              $._classic_call_target
-            )
-          ),
-          '=',
-          field('right', $.expression)
-        )
+        seq(field('left', choice($._lhs_expression, $.parenthesized_expression)), '=', field('right', $.expression))
       ),
 
     _augmented_assignment_lhs: ($) =>
       choice(
         $.member_expression,
         $.subscript_expression,
-        alias($._assignment_member, $.member_expression),
-        alias($._assignment_subscript, $.subscript_expression),
         aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
         $._identifier,
-        alias($._parenthesized_simple_target, $.parenthesized_expression)
+        $.parenthesized_expression
       ),
 
     augmented_assignment_expression: ($) =>
       prec.right(
         'assign',
         seq(
-          choice(
-            seq(
-              field('left', $._augmented_assignment_lhs),
-              field('operator', choice(...CLASSIC_ASSIGNMENT_OPERATORS, '&&=', '||=', '??='))
-            ),
-            seq(field('left', $._classic_call_target), field('operator', choice(...CLASSIC_ASSIGNMENT_OPERATORS)))
-          ),
+          field('left', $._augmented_assignment_lhs),
+          field('operator', choice(...CLASSIC_ASSIGNMENT_OPERATORS, '&&=', '||=', '??=')),
           field('right', $.expression)
         )
       ),
@@ -1688,16 +1521,12 @@ module.exports = grammar({
     pattern: ($) => choice(alias($._non_rest_pattern, $.pattern), alias($._rest_pattern, $.pattern)),
 
     // Prefer expression forms over both pattern routes during ambiguous error recovery.
-    _non_rest_pattern: ($) =>
-      prec.dynamic(-1, choice($._lhs_expression, alias($._parenthesized_simple_target, $.parenthesized_expression))),
+    _non_rest_pattern: ($) => prec.dynamic(-1, choice($._lhs_expression, $.parenthesized_expression)),
 
     _rest_pattern: ($) => prec.dynamic(-1, $.rest_pattern),
 
     /** Array-pattern and formal-parameter rest syntax; object rest uses `_object_rest_pattern`. */
-    rest_pattern: ($) =>
-      prec.right(
-        seq('...', choice($._lhs_expression, alias($._parenthesized_simple_target, $.parenthesized_expression)))
-      ),
+    rest_pattern: ($) => prec.right(seq('...', choice($._lhs_expression, $.parenthesized_expression))),
 
     /**
      * Object-rest syntax, aliased to public `rest_pattern`. Extend `_object_rest_target`
@@ -1710,11 +1539,9 @@ module.exports = grammar({
       choice(
         $.member_expression,
         $.subscript_expression,
-        alias($._assignment_member, $.member_expression),
-        alias($._assignment_subscript, $.subscript_expression),
         $._identifier,
         aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
-        alias($._parenthesized_simple_target, $.parenthesized_expression)
+        $.parenthesized_expression
       ),
 
     method_definition: ($) =>
