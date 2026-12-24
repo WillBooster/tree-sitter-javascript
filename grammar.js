@@ -1534,7 +1534,7 @@ module.exports = grammar({
      */
     _object_rest_pattern: ($) => prec.right(seq('...', $._object_rest_target)),
 
-    /** Object-rest reference targets, excluding nested destructuring patterns. */
+    /** Object-rest targets: any parenthesized expression is admitted, a bare nested destructuring pattern is not. */
     _object_rest_target: ($) =>
       choice(
         $.member_expression,
