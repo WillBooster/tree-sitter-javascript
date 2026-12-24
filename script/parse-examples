@@ -73,6 +73,11 @@ clone webpack https://github.com/webpack/webpack c4a68fd37ac6cee5ffa43e4a0d61e19
 # Legacy jQuery and Backbone browser code
 clone wordpress-develop https://github.com/WordPress/wordpress-develop 95c9c2998b1750a5335764829ae984c68504bc22 \
   '/src/js/**/*.js' '!/src/js/_enqueues/vendor/**' # GPL-2.0
+# A classic script with an HTML-like comment after a declaration
+clone tibo669 https://github.com/Tibo669/Tibo669.github.io 95108eed4a88d3639a95064d1f4fcf47d6c49b4b '/src/js/main.js' # MIT
+# A build script that searches for HTML comments with a regular expression
+clone advanced-page-builder https://github.com/kai9987kai/Advanced-Page-Builder 88d6eea46c5ce24c5adae874349b0a449c9c4e7e \
+  '/tools/build.mjs' # MIT
 
 files=$(mktemp)
 output=$(mktemp)

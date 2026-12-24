@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 await Parser.init();
 
 for (const goal of ['javascript', 'javascript_script']) {
-  test(`restricts malformed template escapes to tagged templates in ${goal}`, async () => {
+  test(`keeps malformed template escapes inside their template in ${goal}`, async () => {
     const language = await Language.load(path.join(import.meta.dirname, `../../tree-sitter-${goal}.wasm`));
     const parser = new Parser().setLanguage(language);
     try {
@@ -29,12 +29,10 @@ for (const goal of ['javascript', 'javascript_script']) {
             const source = `const result = ${tag}\`${content}\`; const after = 1;`;
             const tree = parser.parse(source)!;
             try {
-              expect(tree.rootNode.hasError, source).toBe(tag.length === 0);
-              if (tag) {
-                expect(tree.rootNode.lastNamedChild!.text, source).toBe('const after = 1;');
-                const template = tree.rootNode.descendantsOfType('template_string').at(-1)!;
-                expect(template.text, source).toBe(`\`${content}\``);
-              }
+              expect(tree.rootNode.hasError, source).toBe(false);
+              expect(tree.rootNode.lastNamedChild!.text, source).toBe('const after = 1;');
+              const template = tree.rootNode.descendantsOfType('template_string').at(-1)!;
+              expect(template.text, source).toBe(`\`${content}\``);
             } finally {
               tree.delete();
             }
@@ -76,7 +74,7 @@ for (const goal of ['javascript', 'javascript_script']) {
       for (const source of ['const result = `\\x41\\u0041\\u{41}`;', 'const result = tag`outer ${`\\x`}`;']) {
         const tree = parser.parse(source)!;
         try {
-          expect(tree.rootNode.hasError, source).toBe(source.includes('outer'));
+          expect(tree.rootNode.hasError, source).toBe(false);
         } finally {
           tree.delete();
         }

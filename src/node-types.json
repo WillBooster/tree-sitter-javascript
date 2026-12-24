@@ -2486,11 +2486,6 @@
     }
   },
   {
-    "type": "property_identifier",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "regex",
     "named": true,
     "fields": {
@@ -3520,6 +3515,10 @@
   },
   {
     "type": "private_property_identifier",
+    "named": true
+  },
+  {
+    "type": "property_identifier",
     "named": true
   },
   {

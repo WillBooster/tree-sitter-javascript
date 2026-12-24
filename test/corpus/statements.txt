@@ -422,24 +422,6 @@ import { a as if } from 'm';
 ---
 
 ============================================
-Reserved words as imported names without aliases
-:error
-============================================
-
-import { if } from 'm';
-
----
-
-============================================
-Reserved words as local exports
-:error
-============================================
-
-export { if };
-
----
-
-============================================
 Import attributes on re-exports
 ============================================
 
@@ -1441,6 +1423,52 @@ x + 1; --> for some reason you can put text after a close comment.
   (html_comment))
 
 ============================================
+HTML comments after declarations and expressions
+:language(javascript)
+:language(javascript_script)
+============================================
+
+function f() {}
+<!-- after a function
+class A {}
+<!-- after a class -->
+f()
+<!-- after a call
+f();
+function g() { return /<!--/.test(x) }
+/<!--/.test(x)
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block))
+  (html_comment)
+  (class_declaration
+    (identifier)
+    (class_body))
+  (html_comment)
+  (expression_statement
+    (call_expression (identifier) (arguments))
+    (html_comment))
+  (expression_statement
+    (call_expression (identifier) (arguments)))
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (return_statement
+        (call_expression
+          (member_expression (regex (regex_pattern)) (property_identifier))
+          (arguments (identifier))))))
+  (expression_statement
+    (call_expression
+      (member_expression (regex (regex_pattern)) (property_identifier))
+      (arguments (identifier)))))
+
+============================================
 Switch statements
 ============================================
 
@@ -1941,101 +1969,6 @@ endName;
     (html_comment)
     (variable_declarator
       (identifier))))
-
-================================================================================
-Contextual let in single-statement bodies
-================================================================================
-
-if (x) let
-first;
-if (x) {} else let
-second;
-while (x) let
-third;
-for (;;) let
-fourth;
-for (x of xs) let
-fifth;
-with (obj) let
-sixth;
-label: let
-seventh;
-if (x) { let
-inside; }
-switch (x) { case 1: let
-inCase; }
-
---------------------------------------------------------------------------------
-
-(program
-  (if_statement
-    (parenthesized_expression
-      (identifier))
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (if_statement
-    (parenthesized_expression
-      (identifier))
-    (statement_block)
-    (else_clause
-      (expression_statement
-        (identifier))))
-  (expression_statement
-    (identifier))
-  (while_statement
-    (parenthesized_expression
-      (identifier))
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (for_statement
-    (for_clause
-      (empty_statement)
-      (empty_statement))
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (for_in_statement
-    (for_in_clause
-      (identifier)
-      (identifier))
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (with_statement
-    (parenthesized_expression
-      (identifier))
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (labeled_statement
-    (statement_identifier)
-    (expression_statement
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (if_statement
-    (parenthesized_expression
-      (identifier))
-    (statement_block
-      (lexical_declaration
-        (variable_declarator
-          (identifier)))))
-  (switch_statement
-    (parenthesized_expression
-      (identifier))
-    (switch_body
-      (switch_case
-        (number)
-        (lexical_declaration
-          (variable_declarator
-            (identifier)))))))
 
 ================================================================================
 Contextual let after declarations with optional semicolons

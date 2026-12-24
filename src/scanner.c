@@ -26,7 +26,6 @@ enum TokenType {
     POSTFIX_UPDATE_END,
     AWAIT_KEYWORD,
     LET,
-    SINGLE_STATEMENT_CONTEXT,
     RESOURCE_BINDING_START,
     RESOURCE_BINDING_CONTINUATION,
     PLAIN_RESOURCE_FOR_OF_CONTEXT,
@@ -35,7 +34,6 @@ enum TokenType {
     DEFAULT_DECLARATION_START,
     REGEX_FLAGS_START,
     ARGUMENTLESS_NEW_END,
-    CONSTRUCTOR_ASYNC_FUNCTION_START,
     SYNC_FUNCTION_START,
     ASYNC_FUNCTION_START,
     FUNCTION_CONTEXT_END,
@@ -53,13 +51,9 @@ enum TokenType {
     CLASS_HERITAGE_END,
     CLASS_HERITAGE_YIELD_IDENTIFIER,
     CLASS_HERITAGE_AWAIT_IDENTIFIER,
-    TEMPLATE_ESCAPE_SEQUENCE,
-    DECLARATION_FUNCTION_KEYWORD,
-    DECLARATION_CLASS_KEYWORD,
 };
 
 static bool scan_let(TSLexer *lexer);
-static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_class_heritage_end(TSLexer *lexer, bool allow_html_comment);
 static bool is_reserved_word(const char *name, unsigned length);
 static bool is_reserved_statement_keyword(const char *word, unsigned length);
@@ -192,13 +186,13 @@ static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scann
         }
         if (lexer->lookahead != '/') return ACCEPT;
         lexer->advance(lexer, skip_contents);
+        *scanned_content = true;
         if (lexer->lookahead == '/') {
             lexer->advance(lexer, skip_contents);
             while (!lexer_eof(lexer) && !is_line_terminator(lexer->lookahead)) {
                 lexer->advance(lexer, skip_contents);
             }
             saw_comment_newline |= is_line_terminator(lexer->lookahead);
-            *scanned_content = true;
             continue;
         }
         if (lexer->lookahead != '*') {
@@ -206,7 +200,6 @@ static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scann
         }
         lexer->advance(lexer, skip_contents);
         if (!scan_block_comment(lexer, &saw_comment_newline, skip_contents)) return ACCEPT;
-        *scanned_content = true;
         if (!consume && lexer->lookahead != '/') {
             return saw_comment_newline ? ACCEPT_AFTER_COMMENT_LINE_BREAK : NO_NEWLINE;
         }
@@ -270,14 +263,16 @@ typedef struct {
 static bool scan_automatic_semicolon_slash(TSLexer *lexer, AutomaticSemicolonState *state, bool *scanned_content, bool *accepted);
 static bool scan_automatic_semicolon_non_whitespace(TSLexer *lexer, const AutomaticSemicolonState *state, bool *scanned_content, const bool *resource_symbols);
 static bool scan_after_line_break(TSLexer *lexer, bool after_block_arrow, LineBreakRule rule, bool *scanned_content, bool before_slash);
-static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before_slash);
-static bool ends_statement_at_next_token(TSLexer *lexer);
+static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool *scanned_content, bool before_slash);
+static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content);
 static bool is_line_continuation_token(int32_t c);
 static unsigned scan_identifier(TSLexer *lexer, char *word, unsigned capacity, bool skip_contents);
 static void skip_identifier_escape(TSLexer *lexer, bool skip_contents);
 static bool scan_infix_word(TSLexer *lexer, bool skip_characters);
 static bool scan_resource_binding(TSLexer *lexer, bool plain_for_of);
 
+// Sets `*scanned_content` when the scan reads past anything but whitespace: the caller must then not start another
+// token, which would silently skip what was read.
 static bool scan_automatic_semicolon(TSLexer *lexer, bool after_block_arrow,
                                      LineBreakRule rule, bool *scanned_content, const bool *resource_symbols) {
     lexer->result_symbol = AUTOMATIC_SEMICOLON;
@@ -352,11 +347,11 @@ static bool scan_after_line_break(TSLexer *lexer, bool after_block_arrow, LineBr
     // A `;` at the start of the next line ends the statement itself.
     if (!before_slash && lexer->lookahead == ';') return false;
     return rule == LINE_BREAK_BY_NEXT_TOKEN
-        ? !before_slash && ends_statement_at_next_token(lexer)
-        : scan_line_break_rule(lexer, rule, before_slash);
+        ? !before_slash && ends_statement_at_next_token(lexer, scanned_content)
+        : scan_line_break_rule(lexer, rule, scanned_content, before_slash);
 }
 
-static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before_slash) {
+static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool *scanned_content, bool before_slash) {
     switch (rule) {
         case LINE_BREAK_ENDS:
             // A token that can start a statement starts the next one; any other token is left to the rules below,
@@ -364,41 +359,46 @@ static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before
             // continued by an operator.
             return before_slash || lexer->lookahead == '`' || lexer->lookahead == '[' || lexer->lookahead == '(' ||
                    lexer->lookahead == '+' || lexer->lookahead == '-' || lexer->lookahead == '<' ||
-                   ends_statement_at_next_token(lexer);
+                   ends_statement_at_next_token(lexer, scanned_content);
         case LINE_BREAK_AFTER_FIELD_NAME:
             return before_slash || (lexer->lookahead != '=' && lexer->lookahead != '(');
         case LINE_BREAK_AFTER_MODIFIER_WORD:
             return !before_slash && (lexer->lookahead == '}' || lexer->lookahead == '@' || lexer_eof(lexer));
         case LINE_BREAK_BEFORE_FROM_CLAUSE:
         case LINE_BREAK_BEFORE_IMPORT_ATTRIBUTES:
+            *scanned_content = true;
             return before_slash || !scan_word(lexer, rule == LINE_BREAK_BEFORE_FROM_CLAUSE ? "from" : "with");
         case LINE_BREAK_AFTER_ACCESSOR_WORD:
             return !before_slash && (lexer->lookahead == '}' || lexer->lookahead == '@' || lexer->lookahead == '*' ||
                                      lexer_eof(lexer));
         default:
-            return !before_slash && ends_statement_at_next_token(lexer);
+            return !before_slash && ends_statement_at_next_token(lexer, scanned_content);
     }
 }
 
-static bool ends_statement_at_next_token(TSLexer *lexer) {
+static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content) {
     if (is_line_continuation_token(lexer->lookahead)) return false;
     switch (lexer->lookahead) {
         // Insert a semicolon before decimal literals but not otherwise.
         case '.':
+            *scanned_content = true;
             skip(lexer);
             return is_ascii_digit(lexer->lookahead);
         // Insert a semicolon before `--` and `++`, but not before binary `+` or `-`.
         case '+':
         case '-': {
             int32_t sign = lexer->lookahead;
+            *scanned_content = true;
             skip(lexer);
             return lexer->lookahead == sign;
         }
         // Don't insert a semicolon before `!=`, but do insert one before a unary `!`.
         case '!':
+            *scanned_content = true;
             skip(lexer);
             return lexer->lookahead != '=';
         case 'i':
+            *scanned_content = true;
             return !scan_infix_word(lexer, true);
         default:
             return true;
@@ -624,43 +624,23 @@ static bool await_is_identifier(const Scanner *scanner) {
 }
 
 static bool scan_async_start(TSLexer *lexer, const bool *valid_symbols) {
-    bool constructor = valid_symbols[CONSTRUCTOR_ASYNC_FUNCTION_START];
-    if (!constructor) lexer->mark_end(lexer);
-    lexer->result_symbol = constructor ? CONSTRUCTOR_ASYNC_FUNCTION_START : ASYNC_KEYWORD;
-    if (!scan_keyword_trivia(lexer, false, true)) return false;
-    if (!constructor) return valid_symbols[ASYNC_KEYWORD];
-    char keyword[16];
-    unsigned len = scan_identifier(lexer, keyword, sizeof(keyword), false);
-    return WORD_EQ(keyword, len, "function");
+    lexer->mark_end(lexer);
+    lexer->result_symbol = ASYNC_KEYWORD;
+    return scan_keyword_trivia(lexer, false, true) && valid_symbols[ASYNC_KEYWORD];
 }
 
 static bool scan_contextual_keyword(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if ((valid_symbols[DECLARATION_FUNCTION_KEYWORD] || valid_symbols[DECLARATION_CLASS_KEYWORD]) &&
-        !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON]) &&
-        (lexer->lookahead == 'f' || lexer->lookahead == 'c')) {
-        return scan_declaration_keyword(lexer, valid_symbols);
-    }
-    if ((valid_symbols[AWAIT_KEYWORD] || valid_symbols[AWAIT_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_AWAIT_IDENTIFIER] || valid_symbols[CONSTRUCTOR_ASYNC_FUNCTION_START] || valid_symbols[ASYNC_KEYWORD]) && lexer->lookahead == 'a') {
+    if ((valid_symbols[AWAIT_KEYWORD] || valid_symbols[AWAIT_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_AWAIT_IDENTIFIER] || valid_symbols[ASYNC_KEYWORD]) && lexer->lookahead == 'a') {
         return scan_await_or_async(scanner, lexer, valid_symbols);
     }
     if ((valid_symbols[YIELD_KEYWORD] || valid_symbols[YIELD_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_YIELD_IDENTIFIER]) && lexer->lookahead == 'y') {
         return scan_yield(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[LET] && !valid_symbols[SINGLE_STATEMENT_CONTEXT] && lexer->lookahead == 'l') {
+    if (valid_symbols[LET] && lexer->lookahead == 'l') {
         lexer->result_symbol = LET;
         return scan_let(lexer);
     }
     return false;
-}
-
-static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols) {
-    char word[16];
-    unsigned len = scan_identifier(lexer, word, sizeof(word), false);
-    if (WORD_EQ(word, len, "function")) lexer->result_symbol = DECLARATION_FUNCTION_KEYWORD;
-    else if (WORD_EQ(word, len, "class")) lexer->result_symbol = DECLARATION_CLASS_KEYWORD;
-    else return false;
-    lexer->mark_end(lexer);
-    return valid_symbols[lexer->result_symbol];
 }
 
 // code-gauge-allow functionNcss -- Arrow boundaries share newline state and the ternary-permission output from one trivia scan.
@@ -796,9 +776,11 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[ARGUMENTLESS_NEW_END] && !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
         lexer->mark_end(lexer);
         lexer->result_symbol = ARGUMENTLESS_NEW_END;
-        bool scanned_content = false;
-        if (scan_whitespace_and_comments(lexer, &scanned_content, true, false) == REJECT) return true;
+        bool saw_newline = false;
+        if (!scan_expression_trivia(lexer, &saw_newline, NULL, false)) return true;
         if (lexer->lookahead == '(' || lexer->lookahead == '[' || lexer->lookahead == '`') return false;
+        // `new async function` constructs a function expression.
+        if (!saw_newline && lexer->lookahead == 'f') return !scan_word(lexer, "function");
         if (lexer->lookahead == '.') {
             advance(lexer);
             return is_ascii_digit(lexer->lookahead);
@@ -816,9 +798,6 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[TEMPLATE_CHARS]) {
         if (valid_symbols[AUTOMATIC_SEMICOLON]) {
             return false;
-        }
-        if (valid_symbols[TEMPLATE_ESCAPE_SEQUENCE] && lexer->lookahead == '\\') {
-            return scan_template_escape(lexer, TEMPLATE_ESCAPE_SEQUENCE);
         }
         return scan_template_chars(lexer, TEMPLATE_CHARS);
     }
@@ -897,6 +876,7 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
             return scan_ternary_qmark(lexer);
         }
         if (!ret && !scanned_content && (lexer->lookahead == '(' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
+        if (!ret && !scanned_content && valid_symbols[HTML_COMMENT] && lexer->lookahead == '<') return scan_html_comment(lexer);
         if (!ret && !scanned_content) return scan_contextual_keyword(scanner, lexer, valid_symbols);
         return ret;
     }

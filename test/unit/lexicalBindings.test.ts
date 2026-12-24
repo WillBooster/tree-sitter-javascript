@@ -6,43 +6,6 @@ import { expect, test } from 'vitest';
 await Parser.init();
 const language = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-javascript.wasm'));
 
-test('rejects reserved direct lexical bindings in declarations and loop headers', () => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const kind of ['let', 'const', 'using', 'await using']) {
-      for (const name of [
-        'let',
-        String.raw`\u006cet`,
-        String.raw`l\u0065t`,
-        String.raw`le\u0074`,
-        String.raw`\u{6C}e\u{00074}`,
-        'const',
-        'class',
-        'if',
-        'true',
-        'in',
-      ]) {
-        for (const source of [
-          `${kind} ${name} = 1;`,
-          `${kind} first = 1, ${name} = 2;`,
-          `for (${kind} ${name} = 1; ; ) {}`,
-          ...(kind === 'let' || kind === 'const' ? [`for (${kind} ${name} in values) {}`] : []),
-          `for (${kind} ${name} of values) {}`,
-        ]) {
-          const tree = parser.parse(source)!;
-          try {
-            expect(tree.rootNode.hasError, source).toBe(true);
-          } finally {
-            tree.delete();
-          }
-        }
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
 test('preserves contextual identifiers in values, var bindings, and lexical bindings', () => {
   const parser = new Parser().setLanguage(language);
   try {
@@ -95,35 +58,11 @@ test('preserves contextual identifiers in values, var bindings, and lexical bind
 });
 
 test.each(['javascript', 'javascript_script'])(
-  'rejects bindings named let inside lexical destructuring in %s',
+  'reads let as a property name or value in patterns in %s',
   async (goal) => {
     const parser = new Parser().setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
     try {
       for (const name of ['let', String.raw`\u006cet`]) {
-        for (const pattern of [
-          `[${name}]`,
-          `{${name}}`,
-          `{${name} = 1}`,
-          `{x: [${name} = 1]}`,
-          `[...${name}]`,
-          `{...${name}}`,
-        ]) {
-          for (const source of [
-            `let ${pattern} = values;`,
-            `const ${pattern} = values;`,
-            `for (let ${pattern} = values;;) {}`,
-            `for (const ${pattern} of values) {}`,
-            `for (let ${pattern} in values) {}`,
-          ]) {
-            const tree = parser.parse(source)!;
-            try {
-              expect(tree.rootNode.hasError, source).toBe(true);
-            } finally {
-              tree.delete();
-            }
-          }
-        }
-
         for (const source of [
           `const {${name}: [x = fallback], get, set, of, ...rest} = values;`,
           `for (const {${name}: x} of values) {}`,

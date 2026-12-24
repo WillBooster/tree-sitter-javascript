@@ -42,7 +42,7 @@ test('retains default declarations and independent following statements', () => 
   }
 });
 
-test('parses declarations with a default export prefix and rejects nameless ones without it', () => {
+test('parses named and nameless declarations with a default export prefix', () => {
   const parser = new Parser();
   parser.setLanguage(language);
   try {
@@ -54,14 +54,12 @@ test('parses declarations with a default export prefix and rejects nameless ones
       'function*() {}',
       'class {}',
     ]) {
-      for (const prefix of ['', 'export default ']) {
-        const source = `${prefix}${declaration}\n(x);`;
-        const tree = parser.parse(source)!;
-        try {
-          expect(tree.rootNode.hasError, source).toBe(!prefix && !/named/i.test(declaration));
-        } finally {
-          tree.delete();
-        }
+      const source = `export default ${declaration}\n(x);`;
+      const tree = parser.parse(source)!;
+      try {
+        expect(tree.rootNode.hasError, source).toBe(false);
+      } finally {
+        tree.delete();
       }
     }
   } finally {

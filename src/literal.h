@@ -4,9 +4,6 @@
 #include "tree_sitter/parser.h"
 
 static bool scan_character_reference(TSLexer *lexer);
-static bool scan_template_escape_value(TSLexer *lexer);
-static bool scan_fixed_hex_digits(TSLexer *lexer, unsigned length);
-static bool scan_template_code_point(TSLexer *lexer);
 static inline int hex_digit_value(int32_t c);
 static inline bool is_ascii_letter(int32_t c);
 static inline bool is_ascii_digit(int32_t c);
@@ -81,56 +78,6 @@ static bool scan_character_reference(TSLexer *lexer) {
         }
     }
     return length > 0 && lexer->lookahead == ';';
-}
-
-static bool scan_template_escape(TSLexer *lexer, TSSymbol symbol) {
-    lexer->advance(lexer, false);
-    if (lexer_eof(lexer) || !scan_template_escape_value(lexer)) return false;
-    lexer->mark_end(lexer);
-    lexer->result_symbol = symbol;
-    return true;
-}
-
-static bool scan_template_escape_value(TSLexer *lexer) {
-    int32_t c = lexer->lookahead;
-    lexer->advance(lexer, false);
-    switch (c) {
-        case '0':
-            return !is_ascii_digit(lexer->lookahead);
-        case 'x':
-            return scan_fixed_hex_digits(lexer, 2);
-        case 'u':
-            return lexer->lookahead == '{' ? scan_template_code_point(lexer) : scan_fixed_hex_digits(lexer, 4);
-        case '\r':
-            if (lexer->lookahead == '\n') lexer->advance(lexer, false);
-            return true;
-        default:
-            return !is_ascii_digit(c);
-    }
-}
-
-static bool scan_fixed_hex_digits(TSLexer *lexer, unsigned length) {
-    for (unsigned i = 0; i < length; i++) {
-        if (hex_digit_value(lexer->lookahead) < 0) return false;
-        lexer->advance(lexer, false);
-    }
-    return true;
-}
-
-static bool scan_template_code_point(TSLexer *lexer) {
-    lexer->advance(lexer, false);
-    uint32_t value = 0;
-    bool has_digit = false;
-    int digit;
-    while ((digit = hex_digit_value(lexer->lookahead)) >= 0) {
-        has_digit = true;
-        value = value * 16 + (unsigned)digit;
-        if (value > 0x10FFFF) return false;
-        lexer->advance(lexer, false);
-    }
-    if (!has_digit || lexer->lookahead != '}') return false;
-    lexer->advance(lexer, false);
-    return true;
 }
 
 static inline int hex_digit_value(int32_t c) {
