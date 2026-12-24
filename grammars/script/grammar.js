@@ -17,9 +17,5 @@ module.exports = grammar(require('../../grammar.js'), {
         choice(original, seq(legacyDecimal, choice(seq('.', optional(digits), optional(exponent)), exponent)))
       );
     },
-    _lexical_pattern_contextual: (_, original) => {
-      if (!original) throw new Error('Expected the base grammar lexical pattern rule');
-      return choice(original, sym('_await_identifier'), sym('_yield_identifier'));
-    },
   },
 });

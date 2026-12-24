@@ -26,7 +26,6 @@ enum TokenType {
     POSTFIX_UPDATE_END,
     AWAIT_KEYWORD,
     LET,
-    SINGLE_STATEMENT_CONTEXT,
     RESOURCE_BINDING_START,
     RESOURCE_BINDING_CONTINUATION,
     PLAIN_RESOURCE_FOR_OF_CONTEXT,
@@ -35,7 +34,6 @@ enum TokenType {
     DEFAULT_DECLARATION_START,
     REGEX_FLAGS_START,
     ARGUMENTLESS_NEW_END,
-    CONSTRUCTOR_ASYNC_FUNCTION_START,
     SYNC_FUNCTION_START,
     ASYNC_FUNCTION_START,
     FUNCTION_CONTEXT_END,
@@ -53,13 +51,9 @@ enum TokenType {
     CLASS_HERITAGE_END,
     CLASS_HERITAGE_YIELD_IDENTIFIER,
     CLASS_HERITAGE_AWAIT_IDENTIFIER,
-    TEMPLATE_ESCAPE_SEQUENCE,
-    DECLARATION_FUNCTION_KEYWORD,
-    DECLARATION_CLASS_KEYWORD,
 };
 
 static bool scan_let(TSLexer *lexer);
-static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_class_heritage_end(TSLexer *lexer, bool allow_html_comment);
 static bool is_reserved_word(const char *name, unsigned length);
 static bool is_reserved_statement_keyword(const char *word, unsigned length);
@@ -624,43 +618,23 @@ static bool await_is_identifier(const Scanner *scanner) {
 }
 
 static bool scan_async_start(TSLexer *lexer, const bool *valid_symbols) {
-    bool constructor = valid_symbols[CONSTRUCTOR_ASYNC_FUNCTION_START];
-    if (!constructor) lexer->mark_end(lexer);
-    lexer->result_symbol = constructor ? CONSTRUCTOR_ASYNC_FUNCTION_START : ASYNC_KEYWORD;
-    if (!scan_keyword_trivia(lexer, false, true)) return false;
-    if (!constructor) return valid_symbols[ASYNC_KEYWORD];
-    char keyword[16];
-    unsigned len = scan_identifier(lexer, keyword, sizeof(keyword), false);
-    return WORD_EQ(keyword, len, "function");
+    lexer->mark_end(lexer);
+    lexer->result_symbol = ASYNC_KEYWORD;
+    return scan_keyword_trivia(lexer, false, true) && valid_symbols[ASYNC_KEYWORD];
 }
 
 static bool scan_contextual_keyword(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if ((valid_symbols[DECLARATION_FUNCTION_KEYWORD] || valid_symbols[DECLARATION_CLASS_KEYWORD]) &&
-        !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON]) &&
-        (lexer->lookahead == 'f' || lexer->lookahead == 'c')) {
-        return scan_declaration_keyword(lexer, valid_symbols);
-    }
-    if ((valid_symbols[AWAIT_KEYWORD] || valid_symbols[AWAIT_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_AWAIT_IDENTIFIER] || valid_symbols[CONSTRUCTOR_ASYNC_FUNCTION_START] || valid_symbols[ASYNC_KEYWORD]) && lexer->lookahead == 'a') {
+    if ((valid_symbols[AWAIT_KEYWORD] || valid_symbols[AWAIT_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_AWAIT_IDENTIFIER] || valid_symbols[ASYNC_KEYWORD]) && lexer->lookahead == 'a') {
         return scan_await_or_async(scanner, lexer, valid_symbols);
     }
     if ((valid_symbols[YIELD_KEYWORD] || valid_symbols[YIELD_IDENTIFIER] || valid_symbols[CLASS_HERITAGE_YIELD_IDENTIFIER]) && lexer->lookahead == 'y') {
         return scan_yield(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[LET] && !valid_symbols[SINGLE_STATEMENT_CONTEXT] && lexer->lookahead == 'l') {
+    if (valid_symbols[LET] && lexer->lookahead == 'l') {
         lexer->result_symbol = LET;
         return scan_let(lexer);
     }
     return false;
-}
-
-static bool scan_declaration_keyword(TSLexer *lexer, const bool *valid_symbols) {
-    char word[16];
-    unsigned len = scan_identifier(lexer, word, sizeof(word), false);
-    if (WORD_EQ(word, len, "function")) lexer->result_symbol = DECLARATION_FUNCTION_KEYWORD;
-    else if (WORD_EQ(word, len, "class")) lexer->result_symbol = DECLARATION_CLASS_KEYWORD;
-    else return false;
-    lexer->mark_end(lexer);
-    return valid_symbols[lexer->result_symbol];
 }
 
 // code-gauge-allow functionNcss -- Arrow boundaries share newline state and the ternary-permission output from one trivia scan.
@@ -796,9 +770,11 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[ARGUMENTLESS_NEW_END] && !(valid_symbols[TEMPLATE_CHARS] && valid_symbols[AUTOMATIC_SEMICOLON])) {
         lexer->mark_end(lexer);
         lexer->result_symbol = ARGUMENTLESS_NEW_END;
-        bool scanned_content = false;
-        if (scan_whitespace_and_comments(lexer, &scanned_content, true, false) == REJECT) return true;
+        bool saw_newline = false;
+        if (!scan_expression_trivia(lexer, &saw_newline, NULL, false)) return true;
         if (lexer->lookahead == '(' || lexer->lookahead == '[' || lexer->lookahead == '`') return false;
+        // `new async function` constructs a function expression.
+        if (!saw_newline && lexer->lookahead == 'f') return !scan_word(lexer, "function");
         if (lexer->lookahead == '.') {
             advance(lexer);
             return is_ascii_digit(lexer->lookahead);
@@ -816,9 +792,6 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[TEMPLATE_CHARS]) {
         if (valid_symbols[AUTOMATIC_SEMICOLON]) {
             return false;
-        }
-        if (valid_symbols[TEMPLATE_ESCAPE_SEQUENCE] && lexer->lookahead == '\\') {
-            return scan_template_escape(lexer, TEMPLATE_ESCAPE_SEQUENCE);
         }
         return scan_template_chars(lexer, TEMPLATE_CHARS);
     }

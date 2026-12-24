@@ -53,7 +53,6 @@ const RESERVED_WORDS = [
 ];
 const NAMED_RESERVED_WORDS = new Set(['this', 'super', 'true', 'false', 'null']);
 const RESERVED_WORD_TOKENS = RESERVED_WORDS.map((word) => (NAMED_RESERVED_WORDS.has(word) ? sym(word) : word));
-const LEXICAL_WORDS = [...RESERVED_WORDS, 'let'];
 
 const MEMBER_MODIFIERS = ['get', 'set', 'static'];
 const CONTEXTUAL_KEYWORDS = ['async', 'await', 'let', 'of', 'using'];
@@ -95,7 +94,6 @@ module.exports = grammar({
     sym('_postfix_update_end'),
     sym('_await_keyword'),
     sym('_let'),
-    sym('_single_statement_context'),
     sym('_resource_binding_start'),
     sym('_resource_binding_continuation'),
     sym('_plain_resource_for_of_context'),
@@ -104,7 +102,6 @@ module.exports = grammar({
     sym('_default_declaration_start'),
     sym('_regex_flags_start'),
     sym('_argumentless_new_end'),
-    sym('_constructor_async_function_start'),
     sym('_sync_function_start'),
     sym('_async_function_start'),
     sym('_function_context_end'),
@@ -122,19 +119,12 @@ module.exports = grammar({
     sym('_class_heritage_end'),
     sym('_class_heritage_yield_identifier'),
     sym('_class_heritage_await_identifier'),
-    sym('_template_escape_sequence'),
-    // The `function` and `class` keywords where a declaration may start, so that an expression statement cannot begin
-    // with them there, as ECMAScript's ExpressionStatement lookahead restriction requires.
-    sym('_declaration_function_keyword'),
-    sym('_declaration_class_keyword'),
   ],
 
   extras: ($) => [$.comment, sym('html_comment'), /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
 
   reserved: {
     global: () => RESERVED_WORDS,
-    lexical: ($) => [...LEXICAL_WORDS, $._escaped_let],
-    lexical_pattern: ($) => [...LEXICAL_WORDS, $._escaped_let, $._binding_await, $._binding_yield],
     properties: () => [],
   },
 
@@ -172,11 +162,7 @@ module.exports = grammar({
     $._jsx_identifier,
     $._lhs_expression,
     $._object_rest_target,
-    $._lexical_binding,
-    $._lexical_shorthand,
-    $._lexical_pattern_contextual,
-    $._lexical_pattern_identifier,
-    $._lexical_pattern_binding,
+    $._binding,
   ],
 
   precedences: ($) => [
@@ -227,7 +213,6 @@ module.exports = grammar({
     [$.primary_expression, $.rest_pattern],
     [$.primary_expression, $._object_rest_pattern],
     [$.primary_expression, $._non_rest_pattern],
-    [$._local_export_specifier, $._module_export_name],
     [$.array, $.array_pattern],
     [$.object, $.object_pattern],
     [$.assignment_expression, $._non_rest_pattern],
@@ -243,8 +228,6 @@ module.exports = grammar({
 
     _statement: ($) => prec.right(seq($.statement, optional(sym('_statement_boundary')))),
 
-    _single_statement: ($) => seq(optional(sym('_single_statement_context')), $._statement),
-
     hash_bang_line: () => /#![^\n\r\u2028\u2029]*/,
 
     export_statement: ($) =>
@@ -254,7 +237,7 @@ module.exports = grammar({
           'export',
           choice(
             seq(choice('*', $.namespace_export, $.export_clause), $._from_clause, $._module_statement_end),
-            seq(alias($._local_export_clause, $.export_clause), optional(sym('_line_break_before_from')), $._semicolon)
+            seq($.export_clause, optional(sym('_line_break_before_from')), $._semicolon)
           )
         ),
         seq(
@@ -292,12 +275,6 @@ module.exports = grammar({
       seq(field('name', $._module_export_name), optional(seq('as', field('alias', $._module_export_name)))),
 
     // Without a `from` clause, each name refers to a local binding, which cannot be a reserved word.
-    _local_export_clause: ($) =>
-      seq('{', commaSep(alias($._local_export_specifier, $.export_specifier)), optional(','), '}'),
-
-    _local_export_specifier: ($) =>
-      seq(field('name', choice($.identifier, $.string)), optional(seq('as', field('alias', $._module_export_name)))),
-
     // Reserved words are listed as keywords rather than allowed through the property word set, because the word set
     // would also apply to the local bindings that share these positions until `as` or `from` (e.g. `import { if }`).
     _module_export_name: ($) =>
@@ -378,19 +355,10 @@ module.exports = grammar({
 
     variable_declaration: ($) => seq('var', commaSep1($.variable_declarator), $._semicolon),
 
-    _escaped_let: () =>
-      token(
-        /(?:\\u(?:006[cC]|\{0*6[cC]\}))(?:e|\\u(?:0065|\{0*65\}))(?:t|\\u(?:0074|\{0*74\}))|l(?:\\u(?:0065|\{0*65\}))(?:t|\\u(?:0074|\{0*74\}))|le(?:\\u(?:0074|\{0*74\}))/
-      ),
-
     _let: () => token(prec(-1, /let/)),
 
     lexical_declaration: ($) =>
-      seq(
-        field('kind', choice('let', alias($._let, 'let'), 'const')),
-        commaSep1(alias($._lexical_variable_declarator, $.variable_declarator)),
-        $._semicolon
-      ),
+      seq(field('kind', choice('let', alias($._let, 'let'), 'const')), commaSep1($.variable_declarator), $._semicolon),
 
     using_declaration: ($) =>
       seq(
@@ -401,43 +369,30 @@ module.exports = grammar({
         $._semicolon
       ),
 
-    _using_declarator: ($) =>
-      seq(field('name', choice(reserved('lexical', $.identifier), alias('of', $.identifier))), $._initializer),
+    _using_declarator: ($) => seq(field('name', choice($.identifier, alias('of', $.identifier))), $._initializer),
 
     variable_declarator: ($) =>
-      seq(
-        field('name', choice($.identifier, alias('of', $.identifier), $._destructuring_pattern)),
-        choice($._initializer, sym('_line_break_after_binding'))
-      ),
+      seq(field('name', $._binding), choice($._initializer, sym('_line_break_after_binding'))),
 
-    _lexical_variable_declarator: ($) =>
-      seq(field('name', $._lexical_binding), choice($._initializer, sym('_line_break_after_binding'))),
-
-    _for_variable_declarator: ($) =>
-      seq(
-        field('name', choice($.identifier, alias('of', $.identifier), $._destructuring_pattern)),
-        optional($._initializer)
-      ),
-
-    _for_lexical_variable_declarator: ($) => seq(field('name', $._lexical_binding), optional($._initializer)),
+    _for_variable_declarator: ($) => seq(field('name', $._binding), optional($._initializer)),
 
     statement_block: ($) => prec.right(seq(token(prec(1, '{')), repeat($._statement), '}')),
 
-    else_clause: ($) => seq('else', $._single_statement),
+    else_clause: ($) => seq('else', $._statement),
 
     if_statement: ($) =>
       prec.right(
         seq(
           'if',
           field('condition', $.parenthesized_expression),
-          field('consequence', $._single_statement),
+          field('consequence', $._statement),
           optional(field('alternative', $.else_clause))
         )
       ),
 
     switch_statement: ($) => seq('switch', field('value', $.parenthesized_expression), field('body', $.switch_body)),
 
-    for_statement: ($) => seq('for', field('header', $.for_clause), field('body', $._single_statement)),
+    for_statement: ($) => seq('for', field('header', $.for_clause), field('body', $._statement)),
 
     for_clause: ($) =>
       seq('(', $._for_initializer, $._for_condition, field('increment', optional($._expressions)), ')'),
@@ -464,7 +419,7 @@ module.exports = grammar({
     for_lexical_declaration: ($) =>
       seq(
         field('kind', choice('let', 'const')),
-        commaSep1(alias($._for_lexical_variable_declarator, $.variable_declarator)),
+        commaSep1(alias($._for_variable_declarator, $.variable_declarator)),
         ';'
       ),
 
@@ -485,7 +440,7 @@ module.exports = grammar({
         'for',
         optional(alias(sym('_await_keyword'), 'await')),
         field('header', $.for_in_clause),
-        field('body', $._single_statement)
+        field('body', $._statement)
       ),
 
     for_in_clause: ($) =>
@@ -495,12 +450,8 @@ module.exports = grammar({
           seq(
             choice(
               field('left', choice($._lhs_expression, $.parenthesized_expression)),
-              seq(
-                field('kind', 'var'),
-                field('left', choice($.identifier, alias('of', $.identifier), $._destructuring_pattern)),
-                optional($._initializer)
-              ),
-              prec.dynamic(1, seq(field('kind', choice('let', 'const')), field('left', $._lexical_binding)))
+              seq(field('kind', 'var'), field('left', $._binding), optional($._initializer)),
+              prec.dynamic(1, seq(field('kind', choice('let', 'const')), field('left', $._binding)))
             ),
             field('operator', choice('in', 'of'))
           ),
@@ -512,7 +463,7 @@ module.exports = grammar({
               ),
               seq(field('kind', seq(alias(sym('_await_keyword'), 'await'), 'using')), sym('_resource_binding_start'))
             ),
-            field('left', choice(reserved('lexical', $.identifier), alias('of', $.identifier))),
+            field('left', choice($.identifier, alias('of', $.identifier))),
             field('operator', 'of')
           )
         ),
@@ -520,14 +471,13 @@ module.exports = grammar({
         ')'
       ),
 
-    while_statement: ($) =>
-      seq('while', field('condition', $.parenthesized_expression), field('body', $._single_statement)),
+    while_statement: ($) => seq('while', field('condition', $.parenthesized_expression), field('body', $._statement)),
 
     do_statement: ($) =>
       prec.right(
         seq(
           'do',
-          field('body', $._single_statement),
+          field('body', $._statement),
           'while',
           field('condition', $.parenthesized_expression),
           optional($._semicolon)
@@ -544,7 +494,7 @@ module.exports = grammar({
         )
       ),
 
-    with_statement: ($) => seq('with', field('object', $.parenthesized_expression), field('body', $._single_statement)),
+    with_statement: ($) => seq('with', field('object', $.parenthesized_expression), field('body', $._statement)),
 
     break_statement: ($) =>
       seq(
@@ -576,7 +526,7 @@ module.exports = grammar({
           aliasWithAsyncKeyword(choice($.identifier, $.undefined, $._reserved_identifier), sym('statement_identifier'))
         ),
         ':',
-        field('body', $._single_statement)
+        field('body', $._statement)
       ),
 
     switch_body: ($) => seq('{', repeat(choice($.switch_case, $.switch_default)), '}'),
@@ -803,11 +753,7 @@ module.exports = grammar({
               'class',
               field('name', optional($.identifier))
             ),
-            seq(
-              repeat(field('decorator', $.decorator)),
-              choice('class', alias(sym('_declaration_class_keyword'), 'class')),
-              field('name', $.identifier)
-            )
+            seq(repeat(field('decorator', $.decorator)), 'class', field('name', $.identifier))
           ),
           optional($.class_heritage),
           field('body', $.class_body)
@@ -867,11 +813,7 @@ module.exports = grammar({
                 'function',
                 field('name', optional($.identifier))
               ),
-              seq(
-                ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-                choice('function', alias(sym('_declaration_function_keyword'), 'function')),
-                field('name', $.identifier)
-              )
+              seq(...(async ? [alias(sym('_async_keyword'), 'async')] : []), 'function', field('name', $.identifier))
             ),
             functionScope(async, seq($._call_signature, field('body', $.statement_block)))
           )
@@ -907,7 +849,7 @@ module.exports = grammar({
               ),
               seq(
                 ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-                choice('function', alias(sym('_declaration_function_keyword'), 'function')),
+                'function',
                 '*',
                 field('name', $.identifier)
               )
@@ -964,35 +906,6 @@ module.exports = grammar({
         seq('new', field('constructor', alias($._constructor, $.primary_expression)), field('arguments', $.arguments))
       ),
 
-    _constructor_function_expression: ($) =>
-      prec(
-        'literal',
-        functionContext((async) =>
-          seq(
-            optional(sym('_constructor_async_function_start')),
-            ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-            'function',
-            field('name', optional($.identifier)),
-            functionScope(async, seq($._call_signature, field('body', $.statement_block)))
-          )
-        )
-      ),
-
-    _constructor_generator_function: ($) =>
-      prec(
-        'literal',
-        functionContext((async) =>
-          seq(
-            optional(sym('_constructor_async_function_start')),
-            ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-            'function',
-            '*',
-            field('name', optional($.identifier)),
-            functionScope(async, seq($._call_signature, field('body', $.statement_block)), 'generator_function')
-          )
-        )
-      ),
-
     _constructor_atom: ($) =>
       choice(
         $._jsx_element,
@@ -1010,8 +923,8 @@ module.exports = grammar({
         $.null,
         $.object,
         $.array,
-        alias($._constructor_function_expression, $.function_expression),
-        alias($._constructor_generator_function, $.generator_function),
+        $.function_expression,
+        $.generator_function,
         $.class,
         $.meta_property
       ),
@@ -1063,7 +976,7 @@ module.exports = grammar({
         'template_call',
         seq(
           field('function', alias($._constructor_chain_base, $.primary_expression)),
-          field('arguments', alias($._tagged_template_string, $.template_string))
+          field('arguments', $.template_string)
         )
       ),
 
@@ -1116,91 +1029,9 @@ module.exports = grammar({
 
     _initializer: ($) => seq('=', field('value', $.expression)),
 
-    _lexical_binding: ($) =>
-      choice(reserved('lexical', $.identifier), alias('of', $.identifier), $._lexical_destructuring_pattern),
-
-    _lexical_destructuring_pattern: ($) =>
-      choice(alias($._lexical_object_pattern, $.object_pattern), alias($._lexical_array_pattern, $.array_pattern)),
-
-    _binding_await: () => 'await',
-
-    _binding_yield: () => 'yield',
-
-    _lexical_pattern_contextual: () =>
-      choice(
-        ...MEMBER_MODIFIERS,
-        ...CONTEXTUAL_KEYWORDS.filter((word) => word !== 'let' && word !== 'await'),
-        sym('_async_keyword')
-      ),
-
-    _lexical_pattern_identifier: ($) =>
-      choice(reserved('lexical_pattern', $.identifier), alias($._lexical_pattern_contextual, $.identifier)),
-
-    _lexical_pattern_binding: ($) => choice($._lexical_pattern_identifier, $._lexical_destructuring_pattern),
-
-    _lexical_object_pattern: ($) =>
-      objectPattern(
-        choice(
-          $._lexical_shorthand,
-          alias($._lexical_pair_pattern, $.pair_pattern),
-          alias($._lexical_object_default, $.object_assignment_pattern)
-        ),
-        alias($._lexical_object_rest, $.rest_pattern)
-      ),
-
-    _lexical_shorthand: ($) =>
-      choice(
-        reserved('lexical_pattern', alias($.identifier, sym('shorthand_property_identifier_pattern'))),
-        alias($._lexical_pattern_contextual, sym('shorthand_property_identifier_pattern'))
-      ),
-
     // These keys share a lexer state with binding shorthands, so accepting reserved words through the property
     // word set would also permit them as bound names. The explicit keyword route requires a following colon.
-    _lexical_pattern_property: ($) =>
-      choice(
-        alias(
-          choice(
-            reserved('lexical_pattern', $.identifier),
-            ...RESERVED_WORD_TOKENS,
-            'export',
-            'let',
-            $._escaped_let,
-            $._binding_await,
-            $._binding_yield,
-            $._lexical_pattern_contextual
-          ),
-          sym('property_identifier')
-        ),
-        $.private_property_identifier,
-        $.string,
-        $.number,
-        $.computed_property_name
-      ),
-
-    _lexical_pair_pattern: ($) =>
-      seq(
-        field('key', $._lexical_pattern_property),
-        ':',
-        field('value', choice($._lexical_pattern_binding, alias($._lexical_binding_default, $.assignment_pattern)))
-      ),
-
-    _lexical_object_default: ($) => seq(field('left', $._lexical_shorthand), '=', field('right', $.expression)),
-
-    _lexical_array_pattern: ($) => {
-      const element = choice($._lexical_pattern_binding, alias($._lexical_binding_default, $.assignment_pattern));
-      return seq(
-        '[',
-        repeat(seq(optional(element), ',')),
-        optional(choice(element, alias($._lexical_array_rest, $.rest_pattern))),
-        ']'
-      );
-    },
-
-    _lexical_binding_default: ($) => seq(field('left', $._lexical_pattern_binding), '=', field('right', $.expression)),
-
-    _lexical_object_rest: ($) => seq('...', $._lexical_pattern_identifier),
-
-    _lexical_array_rest: ($) => seq('...', $._lexical_pattern_binding),
+    _binding: ($) => choice($.identifier, alias('of', $.identifier), $._destructuring_pattern),
 
     _destructuring_pattern: ($) => choice($.object_pattern, $.array_pattern),
 
@@ -1313,9 +1144,19 @@ module.exports = grammar({
     // http://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
     comment: () => token(choice(seq('//', /[^\r\n\u2028\u2029]*/), seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
 
-    template_string: ($) => templateString($, false),
-
-    _tagged_template_string: ($) => templateString($, true),
+    template_string: ($) =>
+      seq(
+        '`',
+        repeat(
+          choice(
+            alias(sym('_template_chars'), sym('string_fragment')),
+            $.escape_sequence,
+            alias($._invalid_template_escape, $.escape_sequence),
+            $.template_substitution
+          )
+        ),
+        '`'
+      ),
 
     _invalid_template_escape: () => token.immediate(seq('\\', /[xu]/)),
 
@@ -1600,7 +1441,6 @@ module.exports = grammar({
               $.identifier,
               'export',
               sym('_yield_identifier'),
-              $._escaped_let,
               ...CONTEXTUAL_KEYWORDS.map((word) =>
                 word === 'await' ? choice(sym('_await_keyword'), sym('_await_identifier')) : word
               )
@@ -1631,41 +1471,36 @@ module.exports = grammar({
 
     computed_property_name: ($) => seq('[', $.expression, ']'),
 
-    _reserved_identifier: ($) => contextualIdentifier($, false),
+    _reserved_identifier: () => contextualIdentifier(false),
 
-    _expression_identifier: ($) => contextualIdentifier($, true),
+    _expression_identifier: () => contextualIdentifier(true),
 
     _semicolon: () => choice(sym('_automatic_semicolon'), ';'),
   },
 });
 
 /**
- * @param {import('@willbooster/web-tree-sitter/dsl').GrammarSymbols<'_escaped_let'>} $
  * @param {boolean} heritage
  */
-function contextualIdentifier($, heritage) {
+function contextualIdentifier(heritage) {
   const yieldWord = heritage ? sym('_class_heritage_yield_identifier') : sym('_yield_identifier');
   const awaitWord = heritage ? sym('_class_heritage_await_identifier') : sym('_await_identifier');
   return choice(
     yieldWord,
     ...MEMBER_MODIFIERS,
-    $._escaped_let,
     ...CONTEXTUAL_KEYWORDS.map((word) => (word === 'await' ? awaitWord : word))
   );
 }
 
 /**
- * @param {GrammarSymbols<'import' | 'arguments' | '_tagged_template_string' | 'template_string' | 'optional_chain'>} $
+ * @param {GrammarSymbols<'import' | 'arguments' | 'template_string' | 'optional_chain'>} $
  * @param {RuleOrLiteral} callee
  * @param {RuleOrLiteral} primary
  */
 function callExpression($, callee, primary) {
   return choice(
     prec('call', seq(field('function', choice(callee, $.import)), field('arguments', $.arguments))),
-    prec(
-      'template_call',
-      seq(field('function', primary), field('arguments', alias($._tagged_template_string, $.template_string)))
-    ),
+    prec('template_call', seq(field('function', primary), field('arguments', $.template_string))),
     prec(
       'member',
       seq(field('function', primary), field('optional_chain', $.optional_chain), field('arguments', $.arguments))
@@ -1794,23 +1629,4 @@ function functionContext(makeRule) {
 function functionScope(async, content, kind = 'function_signature') {
   const name = kind === 'function' && !async ? 'sync_function' : `${async ? 'async_' : ''}${kind}`;
   return seq(sym(`_${name}_start`), content, sym('_function_context_end'));
-}
-
-/**
- * @param {GrammarSymbols<'escape_sequence' | '_invalid_template_escape' | 'template_substitution'>} $
- * @param {boolean} tagged
- */
-function templateString($, tagged) {
-  return seq(
-    '`',
-    repeat(
-      choice(
-        alias(sym('_template_chars'), sym('string_fragment')),
-        tagged ? $.escape_sequence : alias(sym('_template_escape_sequence'), $.escape_sequence),
-        ...(tagged ? [alias($._invalid_template_escape, $.escape_sequence)] : []),
-        $.template_substitution
-      )
-    ),
-    '`'
-  );
 }

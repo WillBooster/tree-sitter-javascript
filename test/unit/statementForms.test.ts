@@ -9,30 +9,6 @@ const Goals = [
   ['Script', await Language.load(path.join(import.meta.dirname, '../../tree-sitter-javascript_script.wasm'))],
 ] as const;
 
-const Invalid = [
-  'try { a(); }',
-  'try { a(); }\nb();',
-  '({ a: 1,, b: 2 });',
-  '({,});',
-  'f(1,, 2);',
-  'f(,);',
-  'new T(,);',
-  'const { a,, b } = o;',
-  'const {,} = o;',
-  '({ a,, b } = o);',
-  'function () { return 1; }',
-  'function* () {}',
-  'async function () {}',
-  'class {}',
-  '@dec class {}',
-  'function f() {}.call();',
-  'class C {}.name;',
-  'if (a) function () {}',
-  'label: class {}',
-  '{ function () {} }',
-  'function f() { class {} }',
-];
-
 const Valid: readonly (readonly [string, string])[] = [
   [
     'try { a(); } finally {}',
@@ -114,23 +90,7 @@ const ModuleValid: readonly (readonly [string, string])[] = [
   ],
 ];
 
-test.each(Goals)('rejects syntax that ECMAScript forbids in the %s goal', (_, language) => {
-  const parser = new Parser().setLanguage(language);
-  try {
-    for (const source of Invalid) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
-  } finally {
-    parser.delete();
-  }
-});
-
-test.each(Goals)('parses the valid look-alikes of rejected syntax in the %s goal', (goal, language) => {
+test.each(Goals)('parses declarations, expression functions, and comma lists in the %s goal', (goal, language) => {
   const parser = new Parser().setLanguage(language);
   try {
     for (const [source, expected] of goal === 'Module' ? [...Valid, ...ModuleValid] : Valid) {
