@@ -1423,6 +1423,36 @@ x + 1; --> for some reason you can put text after a close comment.
   (html_comment))
 
 ============================================
+HTML comments after declarations and expressions
+============================================
+
+function f() {}
+<!-- after a function
+class A {}
+<!-- after a class -->
+f()
+<!-- after a call
+f();
+
+---
+
+(program
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block))
+  (html_comment)
+  (class_declaration
+    (identifier)
+    (class_body))
+  (html_comment)
+  (expression_statement
+    (call_expression (identifier) (arguments))
+    (html_comment))
+  (expression_statement
+    (call_expression (identifier) (arguments))))
+
+============================================
 Switch statements
 ============================================
 

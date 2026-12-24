@@ -870,6 +870,7 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
             return scan_ternary_qmark(lexer);
         }
         if (!ret && !scanned_content && (lexer->lookahead == '(' || lexer->lookahead == '{') && scan_function_context(scanner, lexer, valid_symbols)) return true;
+        if (!ret && !scanned_content && valid_symbols[HTML_COMMENT] && lexer->lookahead == '<') return scan_html_comment(lexer);
         if (!ret && !scanned_content) return scan_contextual_keyword(scanner, lexer, valid_symbols);
         return ret;
     }
