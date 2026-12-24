@@ -4461,15 +4461,6 @@
           "name": "_identifier"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_await_yield_identifier"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -5671,18 +5662,6 @@
                     ]
                   }
                 ]
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_completed_arrow_function"
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
               }
             ]
           },
@@ -5825,18 +5804,6 @@
                         "name": "_function_context_end"
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_completed_arrow_function"
-                  },
-                  {
-                    "type": "BLANK"
                   }
                 ]
               }
@@ -5991,15 +5958,6 @@
         {
           "type": "SYMBOL",
           "name": "_identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_await_yield_identifier"
-          },
-          "named": true,
-          "value": "identifier"
         },
         {
           "type": "CHOICE",
@@ -6679,15 +6637,6 @@
           "name": "_identifier"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_await_yield_identifier"
-          },
-          "named": true,
-          "value": "identifier"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
@@ -7053,48 +7002,6 @@
               "value": "await"
             },
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "_await_identifier_line_break"
-                    },
-                    {
-                      "type": "SEQ",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "_await_yield_identifier_start"
-                        },
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "_await_yield_identifier_context"
-                            },
-                            {
-                              "type": "BLANK"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_line_break_after_await"
-                    }
-                  ]
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
@@ -7102,10 +7009,6 @@
               },
               "named": true,
               "value": "expression"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_await_operand_end"
             }
           ]
         }
@@ -7353,15 +7256,6 @@
         {
           "type": "SYMBOL",
           "name": "_identifier"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_await_yield_identifier"
-          },
-          "named": true,
-          "value": "identifier"
         },
         {
           "type": "CHOICE",
@@ -12479,6 +12373,10 @@
                       "name": "_reserved_identifier"
                     },
                     {
+                      "type": "SYMBOL",
+                      "name": "_await_keyword"
+                    },
+                    {
                       "type": "STRING",
                       "value": "export"
                     }
@@ -12563,17 +12461,8 @@
           "value": "async"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_await_keyword"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_await_identifier"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_await_identifier"
         },
         {
           "type": "STRING",
@@ -12642,14 +12531,6 @@
           "name": "_automatic_semicolon"
         },
         {
-          "type": "SYMBOL",
-          "name": "_await_identifier_line_break"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_await_yield_identifier_start"
-        },
-        {
           "type": "STRING",
           "value": ";"
         }
@@ -12672,10 +12553,6 @@
     }
   ],
   "conflicts": [
-    [
-      "_primary_atom",
-      "_simple_target_primary"
-    ],
     [
       "_simple_target_primary",
       "_non_rest_pattern"
@@ -12708,10 +12585,6 @@
     [
       "arrow_function",
       "_primary_atom"
-    ],
-    [
-      "_primary_atom",
-      "await_expression"
     ],
     [
       "_assignment_call_primary",
@@ -13043,34 +12916,6 @@
     {
       "type": "SYMBOL",
       "name": "_statement_boundary"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_line_break_after_await"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_await_identifier_line_break"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_await_operand_end"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_completed_arrow_function"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_await_yield_identifier"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_await_yield_identifier_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_await_yield_identifier_context"
     },
     {
       "type": "SYMBOL",

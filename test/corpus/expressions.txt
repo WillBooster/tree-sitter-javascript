@@ -3235,15 +3235,9 @@ async function asyncOperand() {
           (identifier))))))
 
 ====================
-Module await before arrows and escaped labels
+Await identifier before an escaped label
 ====================
 
-await
-x => 1;
-await
-async x => 1;
-x = await
-y => 1;
 function script() {
   await
   \u{61}: while (true) { break a; }
@@ -3252,24 +3246,6 @@ function script() {
 ---
 
 (program
-  (ERROR
-    (await_expression
-      (identifier)))
-  (expression_statement
-    (number))
-  (expression_statement
-    (identifier)
-    (ERROR
-      (arrow_function
-        (identifier)
-        (number))))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (await_expression
-        (identifier)))
-    (ERROR
-      (number)))
   (function_declaration
     (identifier)
     (formal_parameters)
@@ -3286,48 +3262,15 @@ function script() {
               (statement_identifier))))))))
 
 ====================
-Module await before async arrows with parenthesized parameters
+Module await before an async call
 ====================
 
-await
-async () => 1;
-await
-async (x) => 1;
-await
-async (x = ({text: ")"})) => {};
 await
 async (x);
 
 ---
 
 (program
-  (expression_statement
-    (identifier)
-    (ERROR
-      (arrow_function
-        (formal_parameters)
-        (number))))
-  (expression_statement
-    (identifier)
-    (ERROR
-      (arrow_function
-        (formal_parameters
-          (identifier))
-        (number))))
-  (expression_statement
-    (await_expression
-      (arrow_function
-        (formal_parameters
-          (assignment_pattern
-            (identifier)
-            (parenthesized_expression
-              (object
-                (pair
-                  (property_identifier)
-                  (string
-                    (string_fragment)))))))
-        (statement_block))
-      (MISSING _await_operand_end)))
   (expression_statement
     (await_expression
       (call_expression

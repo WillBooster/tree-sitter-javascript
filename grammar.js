@@ -90,20 +90,6 @@ module.exports = grammar({
     sym('_line_break_before_attributes'),
     // Emitted outside statement nodes to preserve their body ranges before trailing comments.
     sym('_statement_boundary'),
-    // Await flags are optional exceptions: replacing a required operand with a flag makes its published child optional.
-    // Never emitted: marks the direct await operand start for line-break and identifier lexing.
-    sym('_line_break_after_await'),
-    // Preserves operand and identifier-statement paths before a following brace or identifier-headed expression.
-    sym('_await_identifier_line_break'),
-    // Emitted zero-width boundaries retain canonical expression supertype paths for public queries.
-    sym('_await_operand_end'),
-    // Never emitted: a completed direct arrow cannot serve as an await operand.
-    sym('_completed_arrow_function'),
-    // Emitted identifier token at the direct await-operand start, preserving normal yield parsing elsewhere.
-    sym('_await_yield_identifier'),
-    // Emitted zero-width decision preserves direct operands and identifier statements before yield.
-    sym('_await_yield_identifier_start'),
-    sym('_await_yield_identifier_context'),
     // Emitted zero-width after a postfix update; records whether a line break before `(`, `[`, or a template ends the
     // statement, for the automatic semicolon that follows.
     sym('_postfix_update_end'),
@@ -238,7 +224,6 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$._primary_atom, $._simple_target_primary],
     [$._simple_target_primary, $._non_rest_pattern],
     [$._primary_atom, $._simple_target_primary, $._non_rest_pattern],
     [$._class_heritage_expression, $._class_heritage_call],
@@ -247,7 +232,6 @@ module.exports = grammar({
     [$._primary_atom, $._object_rest_pattern],
     [$._primary_atom, $._non_rest_pattern],
     [$.arrow_function, $._primary_atom],
-    [$._primary_atom, $.await_expression],
     [$._assignment_call_primary, $._classic_call_target],
     [$._assignment_call_primary, $._simple_target_primary, $._non_rest_pattern],
     [$._non_assignment_call_primary, $._non_rest_pattern],
@@ -978,8 +962,7 @@ module.exports = grammar({
                 optional(seq(sym('_arrow_function_block_end'), optional(sym('_arrow_function_block_continuation')))),
                 sym('_function_context_end')
               )
-            ),
-            optional(sym('_completed_arrow_function'))
+            )
           )
         )
       ),
@@ -1106,7 +1089,6 @@ module.exports = grammar({
         $._jsx_element,
         $.parenthesized_expression,
         $._identifier,
-        alias(sym('_await_yield_identifier'), $.identifier),
         aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
         $.this,
         $.super,
@@ -1185,22 +1167,7 @@ module.exports = grammar({
     await_expression: ($) =>
       prec.dynamic(
         3,
-        prec.right(
-          'unary_void',
-          seq(
-            alias(sym('_await_keyword'), 'await'),
-            // Independent optional prefixes duplicate parser states; the yield start/context pair stays one alternative.
-            optional(
-              choice(
-                sym('_await_identifier_line_break'),
-                seq(sym('_await_yield_identifier_start'), optional(sym('_await_yield_identifier_context'))),
-                sym('_line_break_after_await')
-              )
-            ),
-            alias($._unary_operand, $.expression),
-            sym('_await_operand_end')
-          )
-        )
+        prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression)))
       ),
 
     member_expression: ($) =>
@@ -1254,7 +1221,6 @@ module.exports = grammar({
     _simple_target_primary: ($) =>
       choice(
         $._identifier,
-        alias(sym('_await_yield_identifier'), $.identifier),
         aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
         alias($._assignment_member, $.member_expression),
         alias($._assignment_subscript, $.subscript_expression),
@@ -1828,7 +1794,10 @@ module.exports = grammar({
       reserved(
         'properties',
         choice(
-          aliasWithAsyncKeyword(choice($.identifier, $._reserved_identifier, 'export'), sym('property_identifier')),
+          aliasWithAsyncKeyword(
+            choice($.identifier, $._reserved_identifier, sym('_await_keyword'), 'export'),
+            sym('property_identifier')
+          ),
           $.private_property_identifier,
           $.string,
           $.number,
@@ -1842,13 +1811,7 @@ module.exports = grammar({
 
     _expression_identifier: ($) => contextualIdentifier($, true),
 
-    _semicolon: () =>
-      choice(
-        sym('_automatic_semicolon'),
-        sym('_await_identifier_line_break'),
-        sym('_await_yield_identifier_start'),
-        ';'
-      ),
+    _semicolon: () => choice(sym('_automatic_semicolon'), ';'),
   },
 });
 
@@ -1858,9 +1821,7 @@ module.exports = grammar({
  */
 function contextualIdentifier($, heritage) {
   const yieldWord = heritage ? sym('_class_heritage_yield_identifier') : sym('_yield_identifier');
-  const awaitWord = heritage
-    ? sym('_class_heritage_await_identifier')
-    : choice(sym('_await_keyword'), sym('_await_identifier'));
+  const awaitWord = heritage ? sym('_class_heritage_await_identifier') : sym('_await_identifier');
   return choice(
     yieldWord,
     ...MEMBER_MODIFIERS,
@@ -1897,7 +1858,6 @@ function primaryAtom($, identifier) {
     $._jsx_element,
     $.parenthesized_expression,
     $._identifier,
-    alias(sym('_await_yield_identifier'), $.identifier),
     aliasWithAsyncKeyword(identifier, $.identifier),
     $.this,
     $.super,
