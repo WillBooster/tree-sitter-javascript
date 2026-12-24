@@ -588,8 +588,6 @@ static bool scan_identifier_unicode_escape(TSLexer *lexer, uint32_t *code_point)
 #endif
 
 static bool scan_yield(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    bool scanned_content = false;
-    if (scan_whitespace_and_comments(lexer, &scanned_content, true, true) == REJECT || scanned_content) return false;
     for (const char *word = "yield"; *word; word++) {
         if (lexer->lookahead != *word) return false;
         advance(lexer);
