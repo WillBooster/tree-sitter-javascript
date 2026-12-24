@@ -139,7 +139,7 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
   the parser;
 - checks that the Wasm build parses in Chromium (`test/unit/browser/`) and in Cloudflare Workers with and without
   Node.js compatibility (`test/unit/workers.test.ts`). Run `bun run test/ci-setup` once before the first
-  run to install Chromium and, on Linux, the system libraries it needs;
+  run to install Chromium;
 - a check that `package.json` and `Cargo.lock` lock the same WillBooster/tree-sitter runtime version
   (`test/unit/runtimeVersion.test.ts`).
 
