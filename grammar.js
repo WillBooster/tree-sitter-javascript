@@ -51,8 +51,6 @@ const RESERVED_WORDS = [
   'while',
   'with',
 ];
-const NAMED_RESERVED_WORDS = new Set(['this', 'super', 'true', 'false', 'null']);
-const RESERVED_WORD_TOKENS = RESERVED_WORDS.map((word) => (NAMED_RESERVED_WORDS.has(word) ? sym(word) : word));
 
 const MEMBER_MODIFIERS = ['get', 'set', 'static'];
 const CONTEXTUAL_KEYWORDS = ['async', 'await', 'let', 'of', 'using'];
@@ -274,16 +272,7 @@ module.exports = grammar({
     export_specifier: ($) =>
       seq(field('name', $._module_export_name), optional(seq('as', field('alias', $._module_export_name)))),
 
-    // Without a `from` clause, each name refers to a local binding, which cannot be a reserved word.
-    // Reserved words are listed as keywords rather than allowed through the property word set, because the word set
-    // would also apply to the local bindings that share these positions until `as` or `from` (e.g. `import { if }`).
-    _module_export_name: ($) =>
-      choice(
-        $.identifier,
-        $.string,
-        // `this`, `super`, `true`, `false`, and `null` are named rules, and a bare string would make them non-terminals.
-        alias(choice(...RESERVED_WORD_TOKENS), $.identifier)
-      ),
+    _module_export_name: ($) => choice(reserved('properties', $.identifier), $.string),
 
     declaration: ($) =>
       choice(
@@ -1029,8 +1018,6 @@ module.exports = grammar({
 
     _initializer: ($) => seq('=', field('value', $.expression)),
 
-    // These keys share a lexer state with binding shorthands, so accepting reserved words through the property
-    // word set would also permit them as bound names. The explicit keyword route requires a following colon.
     _binding: ($) => choice($.identifier, alias('of', $.identifier), $._destructuring_pattern),
 
     _destructuring_pattern: ($) => choice($.object_pattern, $.array_pattern),
