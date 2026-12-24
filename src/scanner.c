@@ -186,13 +186,13 @@ static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scann
         }
         if (lexer->lookahead != '/') return ACCEPT;
         lexer->advance(lexer, skip_contents);
+        *scanned_content = true;
         if (lexer->lookahead == '/') {
             lexer->advance(lexer, skip_contents);
             while (!lexer_eof(lexer) && !is_line_terminator(lexer->lookahead)) {
                 lexer->advance(lexer, skip_contents);
             }
             saw_comment_newline |= is_line_terminator(lexer->lookahead);
-            *scanned_content = true;
             continue;
         }
         if (lexer->lookahead != '*') {
@@ -200,7 +200,6 @@ static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scann
         }
         lexer->advance(lexer, skip_contents);
         if (!scan_block_comment(lexer, &saw_comment_newline, skip_contents)) return ACCEPT;
-        *scanned_content = true;
         if (!consume && lexer->lookahead != '/') {
             return saw_comment_newline ? ACCEPT_AFTER_COMMENT_LINE_BREAK : NO_NEWLINE;
         }
@@ -264,14 +263,16 @@ typedef struct {
 static bool scan_automatic_semicolon_slash(TSLexer *lexer, AutomaticSemicolonState *state, bool *scanned_content, bool *accepted);
 static bool scan_automatic_semicolon_non_whitespace(TSLexer *lexer, const AutomaticSemicolonState *state, bool *scanned_content, const bool *resource_symbols);
 static bool scan_after_line_break(TSLexer *lexer, bool after_block_arrow, LineBreakRule rule, bool *scanned_content, bool before_slash);
-static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before_slash);
-static bool ends_statement_at_next_token(TSLexer *lexer);
+static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool *scanned_content, bool before_slash);
+static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content);
 static bool is_line_continuation_token(int32_t c);
 static unsigned scan_identifier(TSLexer *lexer, char *word, unsigned capacity, bool skip_contents);
 static void skip_identifier_escape(TSLexer *lexer, bool skip_contents);
 static bool scan_infix_word(TSLexer *lexer, bool skip_characters);
 static bool scan_resource_binding(TSLexer *lexer, bool plain_for_of);
 
+// Sets `*scanned_content` when the scan reads past anything but whitespace: the caller must then not start another
+// token, which would silently skip what was read.
 static bool scan_automatic_semicolon(TSLexer *lexer, bool after_block_arrow,
                                      LineBreakRule rule, bool *scanned_content, const bool *resource_symbols) {
     lexer->result_symbol = AUTOMATIC_SEMICOLON;
@@ -346,11 +347,11 @@ static bool scan_after_line_break(TSLexer *lexer, bool after_block_arrow, LineBr
     // A `;` at the start of the next line ends the statement itself.
     if (!before_slash && lexer->lookahead == ';') return false;
     return rule == LINE_BREAK_BY_NEXT_TOKEN
-        ? !before_slash && ends_statement_at_next_token(lexer)
-        : scan_line_break_rule(lexer, rule, before_slash);
+        ? !before_slash && ends_statement_at_next_token(lexer, scanned_content)
+        : scan_line_break_rule(lexer, rule, scanned_content, before_slash);
 }
 
-static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before_slash) {
+static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool *scanned_content, bool before_slash) {
     switch (rule) {
         case LINE_BREAK_ENDS:
             // A token that can start a statement starts the next one; any other token is left to the rules below,
@@ -358,41 +359,46 @@ static bool scan_line_break_rule(TSLexer *lexer, LineBreakRule rule, bool before
             // continued by an operator.
             return before_slash || lexer->lookahead == '`' || lexer->lookahead == '[' || lexer->lookahead == '(' ||
                    lexer->lookahead == '+' || lexer->lookahead == '-' || lexer->lookahead == '<' ||
-                   ends_statement_at_next_token(lexer);
+                   ends_statement_at_next_token(lexer, scanned_content);
         case LINE_BREAK_AFTER_FIELD_NAME:
             return before_slash || (lexer->lookahead != '=' && lexer->lookahead != '(');
         case LINE_BREAK_AFTER_MODIFIER_WORD:
             return !before_slash && (lexer->lookahead == '}' || lexer->lookahead == '@' || lexer_eof(lexer));
         case LINE_BREAK_BEFORE_FROM_CLAUSE:
         case LINE_BREAK_BEFORE_IMPORT_ATTRIBUTES:
+            *scanned_content = true;
             return before_slash || !scan_word(lexer, rule == LINE_BREAK_BEFORE_FROM_CLAUSE ? "from" : "with");
         case LINE_BREAK_AFTER_ACCESSOR_WORD:
             return !before_slash && (lexer->lookahead == '}' || lexer->lookahead == '@' || lexer->lookahead == '*' ||
                                      lexer_eof(lexer));
         default:
-            return !before_slash && ends_statement_at_next_token(lexer);
+            return !before_slash && ends_statement_at_next_token(lexer, scanned_content);
     }
 }
 
-static bool ends_statement_at_next_token(TSLexer *lexer) {
+static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content) {
     if (is_line_continuation_token(lexer->lookahead)) return false;
     switch (lexer->lookahead) {
         // Insert a semicolon before decimal literals but not otherwise.
         case '.':
+            *scanned_content = true;
             skip(lexer);
             return is_ascii_digit(lexer->lookahead);
         // Insert a semicolon before `--` and `++`, but not before binary `+` or `-`.
         case '+':
         case '-': {
             int32_t sign = lexer->lookahead;
+            *scanned_content = true;
             skip(lexer);
             return lexer->lookahead == sign;
         }
         // Don't insert a semicolon before `!=`, but do insert one before a unary `!`.
         case '!':
+            *scanned_content = true;
             skip(lexer);
             return lexer->lookahead != '=';
         case 'i':
+            *scanned_content = true;
             return !scan_infix_word(lexer, true);
         default:
             return true;

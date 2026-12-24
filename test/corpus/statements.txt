@@ -1424,6 +1424,8 @@ x + 1; --> for some reason you can put text after a close comment.
 
 ============================================
 HTML comments after declarations and expressions
+:language(javascript)
+:language(javascript_script)
 ============================================
 
 function f() {}
@@ -1433,6 +1435,8 @@ class A {}
 f()
 <!-- after a call
 f();
+function g() { return /<!--/.test(x) }
+/<!--/.test(x)
 
 ---
 
@@ -1450,7 +1454,19 @@ f();
     (call_expression (identifier) (arguments))
     (html_comment))
   (expression_statement
-    (call_expression (identifier) (arguments))))
+    (call_expression (identifier) (arguments)))
+  (function_declaration
+    (identifier)
+    (formal_parameters)
+    (statement_block
+      (return_statement
+        (call_expression
+          (member_expression (regex (regex_pattern)) (property_identifier))
+          (arguments (identifier))))))
+  (expression_statement
+    (call_expression
+      (member_expression (regex (regex_pattern)) (property_identifier))
+      (arguments (identifier)))))
 
 ============================================
 Switch statements
