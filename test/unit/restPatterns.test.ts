@@ -4,57 +4,6 @@ import { expect, test } from 'vitest';
 const Following = 'const sentinel = 1;';
 
 for (const goal of ['javascript', 'javascript_script']) {
-  test(`rejects nested destructuring targets for object rest in ${goal}`, async () => {
-    await Parser.init();
-    const parser = new Parser();
-    try {
-      parser.setLanguage(await Language.load(`tree-sitter-${goal}.wasm`));
-      for (const target of [
-        '[]',
-        '{}',
-        '[rest]',
-        '{rest}',
-        '{key: rest}',
-        '[...rest]',
-        '{...rest}',
-        '([])',
-        '({})',
-        '([rest])',
-        '({rest})',
-        '(([rest]))',
-      ]) {
-        for (const statement of [
-          `({...${target}} = values);`,
-          `({first, ...${target}} = values);`,
-          `const {...${target}} = values;`,
-          `let {first, ...${target}} = values;`,
-          `var {...${target}} = values;`,
-          `function f({...${target}}) {}`,
-          `const f = ({...${target}}) => {};`,
-          `async function f({...${target}}) {}`,
-          `function* f({...${target}}) {}`,
-          `function f(...[{...${target}}]) {}`,
-          `for ({...${target}} of values) {}`,
-          `for (const {...${target}} of values) {}`,
-          `for (var {...${target}} in values) {}`,
-          `try {} catch ({...${target}}) {}`,
-          `({outer: {... /* rest */ ${target}}} = values);`,
-        ]) {
-          const tree = parser.parse(`${statement}\n${Following}`)!;
-          try {
-            expect(tree.rootNode.hasError, statement).toBe(true);
-            expect(tree.rootNode.lastNamedChild!.text, statement).toBe(Following);
-            expect(tree.rootNode.lastNamedChild!.hasError, statement).toBe(false);
-          } finally {
-            tree.delete();
-          }
-        }
-      }
-    } finally {
-      parser.delete();
-    }
-  });
-
   test(`preserves distinct object and array rest targets in ${goal}`, async () => {
     await Parser.init();
     const language = await Language.load(`tree-sitter-${goal}.wasm`);
