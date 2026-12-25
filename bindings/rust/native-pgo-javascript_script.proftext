@@ -86,11 +86,11 @@ scanner.c:function_context_deserialize
 # Num Counters:
 6
 # Counter Values:
-158118
-139132
-139132
-531
-531
+158056
+139092
+139092
+529
+529
 0
 
 scanner.c:function_context_enter
@@ -339,10 +339,10 @@ scanner.c:is_whitespace
 # Num Counters:
 18
 # Counter Values:
-278607
-278577
-224177
-154184
+278525
+278495
+224108
+154122
 0
 0
 0
@@ -574,19 +574,19 @@ scanner.c:scan_contextual_keyword
 # Num Counters:
 16
 # Counter Values:
-145728
+145666
 1061
 59578
 1061
-86150
-86150
-89129
-86150
+86088
+86088
+89067
+86088
 65
 58276
 65
-99054
-86391
+98992
+86329
 339
 16482
 339
@@ -622,7 +622,7 @@ scanner.c:scan_function_context
 # Num Counters:
 15
 # Counter Values:
-174319
+174255
 1576
 1353
 75
@@ -640,24 +640,22 @@ scanner.c:scan_function_context
 
 scanner.c:scan_function_start
 # Func Hash:
-13255394747683873886
+5900558551645319756
 # Num Counters:
-24
+22
 # Counter Values:
-174319
-174309
-174309
-171011
-170925
-173681
-173621
-152002
+174255
+174245
+174245
+170947
+170861
+173617
+173557
+151938
 1
 0
-172743
-173621
-878
-878
+172679
+173557
 22305
 22296
 21427
@@ -1003,7 +1001,7 @@ scanner.c:skip
 # Num Counters:
 1
 # Counter Values:
-116732
+116712
 
 scanner.c:skip_identifier_escape
 # Func Hash:
@@ -1077,11 +1075,11 @@ tree_sitter_javascript_script_external_scanner_deserialize
 # Num Counters:
 5
 # Counter Values:
-158118
-139154
+158056
+139114
 115
-139154
-139154
+139114
+139114
 
 tree_sitter_javascript_script_external_scanner_destroy
 # Func Hash:
@@ -1097,8 +1095,8 @@ tree_sitter_javascript_script_external_scanner_scan
 # Num Counters:
 108
 # Counter Values:
-158118
-158105
+158056
+158043
 2374
 13
 2817
@@ -1134,8 +1132,8 @@ tree_sitter_javascript_script_external_scanner_scan
 0
 0
 0
-148553
-148553
+148491
+148491
 0
 0
 0
@@ -1186,25 +1184,25 @@ tree_sitter_javascript_script_external_scanner_scan
 21577
 22006
 21577
-111339
+111319
 86
-11265
+11263
 86
-117322
-113307
+117260
+113247
 262
 33034
 262
 73
-83892
-83892
-83892
-83892
-83892
-116664
-83892
-83884
-83819
+83830
+83830
+83830
+83830
+83830
+116602
+83830
+83822
+83757
 
 tree_sitter_javascript_script_external_scanner_serialize
 # Func Hash:

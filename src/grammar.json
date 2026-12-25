@@ -7718,17 +7718,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "("
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_call_arguments_context"
-            }
-          ]
+          "type": "STRING",
+          "value": "("
         },
         {
           "type": "CHOICE",
@@ -9582,10 +9573,6 @@
     {
       "type": "SYMBOL",
       "name": "_async_function_signature_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_call_arguments_context"
     },
     {
       "type": "SYMBOL",

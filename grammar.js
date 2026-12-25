@@ -109,7 +109,6 @@ module.exports = grammar({
     sym('_yield_identifier'),
     sym('_function_signature_start'),
     sym('_async_function_signature_start'),
-    sym('_call_arguments_context'),
     sym('_async_keyword'),
     sym('_line_break_before_from'),
   ],
@@ -1158,8 +1157,7 @@ module.exports = grammar({
     null: () => 'null',
     undefined: () => 'undefined',
 
-    arguments: ($) =>
-      seq(choice('(', sym('_call_arguments_context')), trailingCommaSep(choice($.expression, $.spread_element)), ')'),
+    arguments: ($) => seq('(', trailingCommaSep(choice($.expression, $.spread_element)), ')'),
 
     decorator: ($) =>
       seq(
