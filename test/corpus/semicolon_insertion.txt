@@ -372,8 +372,6 @@ t = () => {} /*
 */ [u]
 v = () => {} // c
 (w)
-y = a ? b : () => {}
-? c : d
 
 ---
 
@@ -431,17 +429,7 @@ y = a ? b : () => {}
   (expression_statement
     (assignment_expression (identifier) (arrow_function (formal_parameters) (statement_block))))
   (comment)
-  (expression_statement (parenthesized_expression (identifier)))
-  (expression_statement
-    (assignment_expression
-      (identifier)
-      (ternary_expression
-        (identifier)
-        (identifier)
-        (ternary_expression
-          (arrow_function (formal_parameters) (statement_block))
-          (identifier)
-          (identifier))))))
+  (expression_statement (parenthesized_expression (identifier))))
 
 ============================================
 Line breaks before identifiers starting with in

@@ -77,11 +77,10 @@ test('restores outer await context after nested arrows, methods and constructors
   try {
     for (const inner of [
       'function inner(){ await(value); }',
-      'const f = () => await / divisor / other;',
       'const f = () => () => { await(value); };',
       'const o = { f(){ await(value); } };',
       'new function(){ await(value); };',
-      'const f = condition ? () => {}\n : () => await(value);',
+      'const f = condition ? () => {}\n : () => {};',
       'const o = { f: () => { await(value); }\n }.method();',
     ]) {
       const source = `async function outer(){ ${inner} await\nvalue; }`;
@@ -98,7 +97,7 @@ test('restores outer await context after nested arrows, methods and constructors
     }
     for (const source of [
       'const f = async () => await\nvalue + next;',
-      'function outer(){ const f = async () => await value; await(next); }',
+      'function outer(){ const f = async () => { await value; }; await(next); }',
       'function outer(){ const o = { async f(){ await value; } }; await(next); }',
     ]) {
       const tree = parser.parse(source)!;

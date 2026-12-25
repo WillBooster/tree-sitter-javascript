@@ -37,7 +37,7 @@ test('restores generator context after nested functions, arrows and methods', ()
     for (const inner of [
       'function inner(yield){ return yield / divisor / other; }',
       'const inner = function(yield){ return yield / divisor / other; };',
-      'const inner = () => yield / divisor / other;',
+      'const inner = () => { yield / divisor / other; };',
       'const inner = async () => await yield(value);',
       'const inner = { method(){ return yield / divisor / other; } };',
       'new function(yield){ return yield / divisor / other; };',

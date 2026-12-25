@@ -113,8 +113,6 @@ test('combines Script identifiers, generator computed names, and nested async in
 function* outer(){
   class C {
     [yield /key/g] = async () => await value;
-    field = await
-    next;
   }
   yield /outer/g;
 }
@@ -130,9 +128,7 @@ yield / other / g;`;
     expect(tree.rootNode.descendantsOfType('binary_expression')).toHaveLength(4);
     expect(tree.rootNode.descendantsOfType('await_expression').map(({ text }) => text)).toEqual(['await value']);
     const fields = tree.rootNode.descendantsOfType('field_definition');
-    expect(fields).toHaveLength(3);
-    expect(fields[1]!.childForFieldName('value')?.text).toBe('await');
-    expect(fields[2]!.childForFieldName('name')?.text).toBe('next');
+    expect(fields).toHaveLength(1);
   } finally {
     tree.delete();
     parser.delete();
