@@ -4,7 +4,7 @@ scanner.c:advance
 # Num Counters:
 1
 # Counter Values:
-1245
+3894
 
 scanner.c:await_is_identifier
 # Func Hash:
@@ -12,8 +12,8 @@ scanner.c:await_is_identifier
 # Num Counters:
 2
 # Counter Values:
-1036
-1036
+112
+112
 
 scanner.c:bytes_equal
 # Func Hash:
@@ -21,9 +21,9 @@ scanner.c:bytes_equal
 # Num Counters:
 3
 # Counter Values:
-3270
-9484
-2255
+1162
+2368
+945
 
 scanner.c:check_resource_binding_word
 # Func Hash:
@@ -47,12 +47,12 @@ scanner.c:ends_statement_after_block_arrow
 # Num Counters:
 6
 # Counter Values:
-61
+73
 0
-61
-61
-61
-61
+73
+73
+73
+73
 
 scanner.c:ends_statement_at_next_token
 # Func Hash:
@@ -60,60 +60,15 @@ scanner.c:ends_statement_at_next_token
 # Num Counters:
 9
 # Counter Values:
-3906
-5
+1692
+90
 0
-22
-0
-0
-0
-125
-3754
-
-scanner.c:follows_yield_operand
-# Func Hash:
-3449103348414288363
-# Num Counters:
-38
-# Counter Values:
+260
+79
 0
 0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
+52
+1211
 
 scanner.c:function_context_async
 # Func Hash:
@@ -121,9 +76,9 @@ scanner.c:function_context_async
 # Num Counters:
 3
 # Counter Values:
-1036
-1036
-1036
+112
+112
+112
 
 scanner.c:function_context_deserialize
 # Func Hash:
@@ -131,11 +86,11 @@ scanner.c:function_context_deserialize
 # Num Counters:
 6
 # Counter Values:
-101601
-89882
-89882
-31
-31
+158118
+139132
+139132
+531
+531
 0
 
 scanner.c:function_context_enter
@@ -144,11 +99,11 @@ scanner.c:function_context_enter
 # Num Counters:
 5
 # Counter Values:
-811
-1
+1576
+9
 0
-447
-1
+97
+9
 
 scanner.c:function_context_generator
 # Func Hash:
@@ -156,9 +111,9 @@ scanner.c:function_context_generator
 # Num Counters:
 3
 # Counter Values:
-1
-1
-1
+9
+9
+9
 
 scanner.c:function_context_leave
 # Func Hash:
@@ -166,11 +121,11 @@ scanner.c:function_context_leave
 # Num Counters:
 5
 # Counter Values:
-813
+1577
 0
-1
-1
-1
+9
+9
+9
 
 scanner.c:function_context_serialize
 # Func Hash:
@@ -178,9 +133,9 @@ scanner.c:function_context_serialize
 # Num Counters:
 3
 # Counter Values:
-8054
-2121
-3
+7364
+2152
+29
 
 scanner.c:hex_digit_value
 # Func Hash:
@@ -203,7 +158,7 @@ scanner.c:is_ascii_digit
 # Num Counters:
 1
 # Counter Values:
-3814
+2359
 
 scanner.c:is_ascii_letter
 # Func Hash:
@@ -211,16 +166,7 @@ scanner.c:is_ascii_letter
 # Num Counters:
 1
 # Counter Values:
-21555
-
-scanner.c:is_async_arrow_start
-# Func Hash:
-172561951
-# Num Counters:
-2
-# Counter Values:
-0
-0
+9632
 
 scanner.c:is_identifier_part
 # Func Hash:
@@ -228,16 +174,16 @@ scanner.c:is_identifier_part
 # Num Counters:
 12
 # Counter Values:
-21555
-21555
-3372
-3372
-3372
-3372
-3387
-3372
-3387
-3387
+9632
+9632
+1705
+1705
+1705
+1705
+1712
+1705
+1763
+1712
 0
 0
 
@@ -247,9 +193,9 @@ scanner.c:is_in_or_instanceof
 # Num Counters:
 3
 # Counter Values:
-139
-139
-139
+56
+55
+52
 
 scanner.c:is_line_continuation_token
 # Func Hash:
@@ -257,37 +203,37 @@ scanner.c:is_line_continuation_token
 # Num Counters:
 31
 # Counter Values:
-3906
-3901
-3901
-3901
-3901
-3901
-3901
-3901
-3901
-3906
-3901
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
-3906
+1692
+1602
+1602
+1604
+1602
+1604
+1604
+1604
+1604
+1692
+1604
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
+1692
 
 scanner.c:is_line_terminator
 # Func Hash:
@@ -295,12 +241,12 @@ scanner.c:is_line_terminator
 # Num Counters:
 6
 # Counter Values:
-31005
-31004
-25391
-25391
-1
-1
+46624
+46624
+44038
+44038
+0
+0
 
 scanner.c:is_non_statement_reserved_word
 # Func Hash:
@@ -308,31 +254,31 @@ scanner.c:is_non_statement_reserved_word
 # Num Counters:
 25
 # Counter Values:
-33
+269
 0
-1
-5
-4
-4
-4
-4
-4
-4
-4
-3
-3
-3
-3
-3
-5
-5
-5
-5
-5
 2
-4
-2
-7
+13
+39
+39
+39
+39
+39
+39
+39
+16
+16
+16
+16
+16
+20
+20
+20
+20
+20
+21
+11
+9
+138
 
 scanner.c:is_reserved_statement_keyword
 # Func Hash:
@@ -340,42 +286,42 @@ scanner.c:is_reserved_statement_keyword
 # Num Counters:
 36
 # Counter Values:
-33
+269
 0
-1
-1
-1
-5
-5
-5
-5
-5
-4
-4
-4
-4
-4
-3
-3
-3
-3
-3
-3
-3
-3
-3
-5
-5
-5
-5
-5
 2
 2
 2
-4
-4
-4
-9
+13
+13
+13
+13
+13
+39
+39
+39
+39
+39
+16
+16
+16
+16
+16
+16
+16
+16
+16
+20
+20
+20
+20
+20
+21
+21
+21
+11
+11
+11
+147
 
 scanner.c:is_reserved_word
 # Func Hash:
@@ -383,19 +329,9 @@ scanner.c:is_reserved_word
 # Num Counters:
 3
 # Counter Values:
-33
-33
-33
-
-scanner.c:is_statement_keyword
-# Func Hash:
-1551
-# Num Counters:
-3
-# Counter Values:
-0
-0
-0
+269
+269
+269
 
 scanner.c:is_whitespace
 # Func Hash:
@@ -403,10 +339,10 @@ scanner.c:is_whitespace
 # Num Counters:
 18
 # Counter Values:
-214075
-214075
-116839
-100126
+278607
+278577
+224177
+154184
 0
 0
 0
@@ -418,8 +354,8 @@ scanner.c:is_whitespace
 0
 0
 0
-0
-0
+30
+30
 0
 
 scanner.c:lexer_eof
@@ -428,7 +364,7 @@ scanner.c:lexer_eof
 # Num Counters:
 3
 # Counter Values:
-160077
+132802
 0
 0
 
@@ -447,18 +383,18 @@ scanner.c:scan_after_line_break
 # Num Counters:
 12
 # Counter Values:
-3969
-61
-61
+1768
+73
+73
 0
-3908
-3908
+1695
+1695
 0
-3908
+1695
 0
-3870
-3870
-3843
+1672
+1672
+1243
 
 scanner.c:scan_arrow_context_end
 # Func Hash:
@@ -466,53 +402,51 @@ scanner.c:scan_arrow_context_end
 # Num Counters:
 35
 # Counter Values:
-445
-0
-438
+905
 1
+901
+35
 0
-103
-2
+198
+10
 0
-1
-13
-1
-0
-2
-0
-0
+35
+34
 3
-9
-4
-105
-22
 0
-0
-0
-0
-0
+6
+6
 1
+17
+37
+27
+172
+16
 0
-26
+2
+6
 0
-81
 0
+4
+78
+47
+4
+168
 0
-94
+7
+42
 0
 0
 
 scanner.c:scan_async_start
 # Func Hash:
-3273156073884049354
+1550
 # Num Counters:
-5
+3
 # Counter Values:
-448
-448
-0
-0
-448
+101
+101
+101
 
 scanner.c:scan_automatic_semicolon
 # Func Hash:
@@ -520,17 +454,17 @@ scanner.c:scan_automatic_semicolon
 # Num Counters:
 11
 # Counter Values:
-10821
-12381
+24334
+27620
 0
-0
-5
-0
-1
-12380
-12380
-3969
-6851
+76
+90
+76
+340
+27204
+27204
+1768
+22150
 
 scanner.c:scan_automatic_semicolon_non_whitespace
 # Func Hash:
@@ -538,7 +472,7 @@ scanner.c:scan_automatic_semicolon_non_whitespace
 # Num Counters:
 11
 # Counter Values:
-6851
+22150
 0
 0
 0
@@ -552,69 +486,32 @@ scanner.c:scan_automatic_semicolon_non_whitespace
 
 scanner.c:scan_automatic_semicolon_slash
 # Func Hash:
-2958670225919062362
+10395413542322903596
 # Num Counters:
-15
+12
 # Counter Values:
-5
+90
+76
 0
 0
 0
 0
 0
-0
-0
-0
-5
-0
-0
-0
-5
-5
-
-scanner.c:scan_await_line_break_identifier
-# Func Hash:
-14640724586920262693
-# Num Counters:
-22
-# Counter Values:
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
+14
+14
 0
 0
 0
 
 scanner.c:scan_await_or_async
 # Func Hash:
-6436313061741841522
+16479361283646956137
 # Num Counters:
-10
+5
 # Counter Values:
-1586
-448
-600
-0
-0
-538
-0
-0
+1061
+101
+848
 0
 0
 
@@ -624,19 +521,19 @@ scanner.c:scan_binding_end
 # Num Counters:
 14
 # Counter Values:
-1447
-1433
-1447
-1433
-14
-13
-13
-13
+3173
+3026
+3173
+3026
+147
+80
+12
+12
 0
 0
 0
 0
-0
+1
 0
 
 scanner.c:scan_block_comment
@@ -645,10 +542,10 @@ scanner.c:scan_block_comment
 # Num Counters:
 4
 # Counter Values:
-6
-221
-215
-6
+58
+6882
+6673
+58
 
 scanner.c:scan_character_reference
 # Func Hash:
@@ -671,85 +568,28 @@ scanner.c:scan_character_reference
 0
 0
 
-scanner.c:scan_class_heritage_end
-# Func Hash:
-3239630956661040515
-# Num Counters:
-23
-# Counter Values:
-20
-19
-19
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-1
-0
-0
-0
-0
-0
-19
-
 scanner.c:scan_contextual_keyword
 # Func Hash:
-15783734848031529469
+17750446384031674011
 # Num Counters:
-33
+16
 # Counter Values:
-90813
-1578
-6557
-6557
-84256
-84256
-0
-0
-6466
-4979
-1586
-35211
-1586
-54024
-54024
-54024
-54024
-54043
-54024
-54645
-54043
-27
-33555
-27
-54113
-54094
-65190
-54113
-88
-4306
-88
-4724
-4306
-
-scanner.c:scan_declaration_keyword
-# Func Hash:
-185294804406572120
-# Num Counters:
-3
-# Counter Values:
-1578
-10
-19
+145728
+1061
+59578
+1061
+86150
+86150
+89129
+86150
+65
+58276
+65
+99054
+86391
+339
+16482
+339
 
 scanner.c:scan_export_default
 # Func Hash:
@@ -764,102 +604,18 @@ scanner.c:scan_export_default
 0
 0
 
-scanner.c:scan_expression_end
-# Func Hash:
-7682978275133476024
-# Num Counters:
-67
-# Counter Values:
-1356
-8
-0
-0
-0
-0
-1356
-1356
-1356
-1356
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-8
-8
-8
-8
-8
-8
-8
-0
-0
-0
-0
-541
-0
-0
-0
-0
-0
-13
-13
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-269
-0
-0
-0
-0
-0
-29
-0
-11
-0
-109
-376
-0
-0
-
 scanner.c:scan_expression_trivia
 # Func Hash:
 15587705953423994317
 # Num Counters:
 6
 # Counter Values:
-3310
-3333
-4137
-3310
-8
-0
-
-scanner.c:scan_fixed_hex_digits
-# Func Hash:
-1245363656791128
-# Num Counters:
-3
-# Counter Values:
-0
-0
-0
+4281
+4293
+3530
+4280
+6
+1
 
 scanner.c:scan_function_context
 # Func Hash:
@@ -867,21 +623,21 @@ scanner.c:scan_function_context
 # Num Counters:
 15
 # Counter Values:
-110827
-811
-676
-62
-62
-62
-3
-59
-59
-60
-59
-62
-60
-505
-62
+174319
+1576
+1353
+75
+75
+75
+47
+28
+28
+63
+28
+75
+63
+353
+75
 
 scanner.c:scan_function_start
 # Func Hash:
@@ -889,30 +645,30 @@ scanner.c:scan_function_start
 # Num Counters:
 24
 # Counter Values:
-110827
-110825
-110825
-104018
-103906
-110513
-110122
-101808
+174319
+174309
+174309
+171011
+170925
+173681
+173621
+152002
 1
 0
-110016
-110122
-106
-106
-9019
-9018
-8913
-420
-364
-420
-420
+172743
+173621
+878
+878
+22305
+22296
+21427
+1516
+1479
+1516
+1516
 0
-1
-105
+9
+869
 
 scanner.c:scan_html_comment
 # Func Hash:
@@ -920,12 +676,12 @@ scanner.c:scan_html_comment
 # Num Counters:
 7
 # Counter Values:
-2
+100
 0
-2
-2
+100
+100
 0
-2
+65
 0
 
 scanner.c:scan_html_comment_line
@@ -934,10 +690,10 @@ scanner.c:scan_html_comment_line
 # Num Counters:
 7
 # Counter Values:
-2
-0
-4
-2
+100
+35
+201
+100
 0
 0
 0
@@ -948,13 +704,13 @@ scanner.c:scan_identifier
 # Num Counters:
 7
 # Counter Values:
-3303
-17912
+1117
+6258
 0
-464
-17912
-17448
-3228
+165
+6258
+6093
+1089
 
 scanner.c:scan_identifier_unicode_escape
 # Func Hash:
@@ -982,7 +738,7 @@ scanner.c:scan_infix_word
 # Num Counters:
 1
 # Counter Values:
-139
+56
 
 scanner.c:scan_jsx_text
 # Func Hash:
@@ -1014,14 +770,14 @@ scanner.c:scan_keyword_trivia
 # Num Counters:
 12
 # Counter Values:
-483
-483
+411
+411
 0
-483
-448
+411
+101
 0
 0
-483
+411
 0
 0
 0
@@ -1033,68 +789,48 @@ scanner.c:scan_let
 # Num Counters:
 14
 # Counter Values:
-88
-211
-53
+339
+990
+29
 0
 0
+21
+307
+289
 0
-35
-35
-0
-35
-35
-236
-2
-234
-
-scanner.c:scan_line_break_after_await
-# Func Hash:
-9227437784195679807
-# Num Counters:
-11
-# Counter Values:
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
+289
+289
+1380
+20
+1360
 
 scanner.c:scan_line_break_rule
 # Func Hash:
-17534874546466118386
+12206773667112940821
 # Num Counters:
-45
+43
 # Counter Values:
-38
+23
 0
+20
+20
 0
-0
-36
-36
-0
-36
-36
-36
-36
-36
-36
-36
-36
-36
-36
-36
-36
-2
-2
-2
-2
+20
+20
+20
+20
+20
+20
+20
+20
+20
+20
+20
+20
+3
+3
+3
+3
 0
 0
 0
@@ -1118,15 +854,44 @@ scanner.c:scan_line_break_rule
 0
 0
 
-scanner.c:scan_resource_binding
+scanner.c:scan_postfix_update_end
 # Func Hash:
-7764463076432620538
+4928157583271693779
 # Num Counters:
 10
+# Counter Values:
+128
+0
+0
+0
+0
+0
+0
+0
+0
+128
+
+scanner.c:scan_resource_binding
+# Func Hash:
+16684341261119636179
+# Num Counters:
+8
 # Counter Values:
 0
 0
 0
+0
+0
+0
+0
+0
+
+scanner.c:scan_resource_binding_continuation
+# Func Hash:
+406381466
+# Num Counters:
+7
+# Counter Values:
 0
 0
 0
@@ -1141,12 +906,12 @@ scanner.c:scan_slash_comment
 # Num Counters:
 8
 # Counter Values:
-23
-22
-1449
-1471
-1449
-0
+13
+12
+626
+638
+626
+1
 0
 0
 
@@ -1156,57 +921,17 @@ scanner.c:scan_template_chars
 # Num Counters:
 11
 # Counter Values:
-1432
-133991
+2361
+89644
 0
-132559
-886
-37
-427
-538
-255
-509
-132530
-
-scanner.c:scan_template_code_point
-# Func Hash:
-6901234054457094834
-# Num Counters:
-6
-# Counter Values:
-0
-0
-0
-0
-0
-0
-
-scanner.c:scan_template_escape
-# Func Hash:
-703741920344
-# Num Counters:
-4
-# Counter Values:
-52
-0
-52
-52
-
-scanner.c:scan_template_escape_value
-# Func Hash:
-2982159539726210629
-# Num Counters:
-9
-# Counter Values:
-52
-0
-0
-0
-0
-0
-0
-0
-52
+87283
+1302
+188
+657
+910
+387
+871
+87244
 
 scanner.c:scan_ternary_qmark
 # Func Hash:
@@ -1214,12 +939,12 @@ scanner.c:scan_ternary_qmark
 # Num Counters:
 7
 # Counter Values:
-88
-88
-88
-88
-14
-26
+615
+615
+615
+615
+11
+31
 0
 
 scanner.c:scan_whitespace_and_comments
@@ -1228,22 +953,22 @@ scanner.c:scan_whitespace_and_comments
 # Num Counters:
 17
 # Counter Values:
-4387
-4731
-11608
-4387
-339
-11622
-11961
-11622
+1858
+2073
+5848
+1768
+171
+7847
+8018
+7847
+76
+0
+76
 0
 0
-0
-0
-0
-0
-0
-0
+14
+14
+14
 0
 
 scanner.c:scan_word
@@ -1258,41 +983,15 @@ scanner.c:scan_word
 
 scanner.c:scan_yield
 # Func Hash:
-9021385042955741238
-# Num Counters:
-19
-# Counter Values:
-27
-0
-27
-27
-57
-26
-0
-1
-0
-0
-0
-0
-0
-0
-1
-0
-0
-0
-0
-
-scanner.c:scan_yield_trivia
-# Func Hash:
-11487039802676821975
+3596082032009756819
 # Num Counters:
 10
 # Counter Values:
+65
+157
+56
 0
-0
-0
-0
-0
+9
 0
 0
 0
@@ -1305,7 +1004,7 @@ scanner.c:skip
 # Num Counters:
 1
 # Counter Values:
-101981
+116732
 
 scanner.c:skip_identifier_escape
 # Func Hash:
@@ -1325,40 +1024,10 @@ scanner.c:skip_trivia_whitespace
 # Num Counters:
 5
 # Counter Values:
-483
-483
+411
+390
 0
-448
-0
-
-scanner.c:starts_await_operand_punctuation
-# Func Hash:
-17384029821376217580
-# Num Counters:
-23
-# Counter Values:
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
+96
 0
 
 scanner.c:starts_default_declaration
@@ -1383,9 +1052,9 @@ scanner.c:word_equals
 # Num Counters:
 3
 # Counter Values:
-6273
-3270
-1015
+2816
+1162
+217
 
 tree_sitter_javascript_script
 # Func Hash:
@@ -1409,13 +1078,13 @@ tree_sitter_javascript_script_external_scanner_deserialize
 # Num Counters:
 7
 # Counter Values:
-101601
-89930
-134
-89930
+158118
+139154
+115
+139154
 0
-89930
-89930
+139154
+139154
 
 tree_sitter_javascript_script_external_scanner_destroy
 # Func Hash:
@@ -1427,187 +1096,133 @@ tree_sitter_javascript_script_external_scanner_destroy
 
 tree_sitter_javascript_script_external_scanner_scan
 # Func Hash:
-15904099145913978159
+16115836072762396871
 # Num Counters:
-177
+123
 # Counter Values:
-101601
-101598
-1487
-3
-1381
-445
-445
-0
-0
-0
-0
-243
-445
-243
-1
-0
-243
-1
-20
-23
-3
-3
-1447
-1450
-3
-3
-113
-116
-113
-0
-85
-28
-28
-386
-389
-3
-3
-0
-385
-1
-1
-1
-1
-1
-0
-0
-1487
-3
-52
-1439
-52
-0
-96322
-6553
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-8
-0
-0
-0
-0
-0
-72
-0
-72
-72
-72
-0
-0
-0
-0
-0
-0
-0
-94894
-94894
-94894
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-1348
-94894
-94894
-94894
-94894
-94894
-94894
-1348
-1348
-0
-10316
-498
-0
-219
-81
-8
-152
-0
-0
-0
-0
-0
-3881
-0
-45
-6015
-45
-6430
-6015
-6435
-6430
-0
-498
-0
-681
-498
-6385
-681
-6390
-6385
+158118
+158105
+2374
+13
+2817
+905
+559
+905
+559
 35
-2438
 35
-6385
-6390
-6385
-3966
-3947
-6350
-6355
-6350
+559
+35
+3173
+3186
+13
+13
+128
+141
+128
+0
+79
+49
+49
+2374
+13
+0
+148721
+16688
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+128
 40
-26573
 40
 40
 0
-96102
-71
-6791
-71
-82646
-77787
-42
-19187
-42
-2
-51142
-51142
-51142
-51142
-51142
-70287
-51142
-51142
-51140
+0
+0
+0
+148553
+148553
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+23981
+1541
+48
+27
+117
+0
+0
+102
+102
+102
+1604
+102
+318
+20136
+318
+21948
+20136
+22377
+21948
+26
+4949
+26
+21630
+22059
+21630
+16709
+16681
+27
+21604
+27
+21604
+21604
+22033
+21604
+21577
+22006
+21577
+111339
+86
+11265
+86
+117322
+113307
+262
+33034
+262
+73
+83892
+83892
+83892
+83892
+83892
+116664
+83892
+83884
+83819
 
 tree_sitter_javascript_script_external_scanner_serialize
 # Func Hash:
@@ -1615,9 +1230,9 @@ tree_sitter_javascript_script_external_scanner_serialize
 # Num Counters:
 6
 # Counter Values:
-8054
-2073
-2073
-2073
-2121
-2073
+7364
+2130
+2130
+2130
+2152
+2130
