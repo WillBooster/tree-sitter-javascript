@@ -35,6 +35,13 @@ static bool function_context_enter(FunctionContext *context, bool async, bool ge
     return true;
 }
 
+static bool function_context_allow_await(FunctionContext *context) {
+    if (!context->depth) return function_context_enter(context, true, false);
+    unsigned index = context->depth - 1;
+    context->async[index / 8] |= 1u << (index % 8);
+    return true;
+}
+
 static void function_context_leave(FunctionContext *context) {
     if (!context->depth) return;
     unsigned index = --context->depth;

@@ -39,37 +39,40 @@ for (const grammar of treeSitterJson.grammars) {
   });
 }
 
-// Consumers parse files being edited, so recovering from many errors must stay linear: ten times the lines take about
-// ten times as long, against a hundred times for quadratic recovery. The check compares the two sizes instead of using
+// Recovering from many errors and parsing deep nesting must stay linear: ten times the input takes about ten times as
+// long, against a hundred times for quadratic growth. The check compares the two sizes instead of using
 // a fixed limit, since CI runners differ several-fold in speed. The parses are timed in the CPU time of the thread that
 // runs them: wall-clock time is inflated unevenly by the test files running alongside, and the process's CPU time also
 // counts the engine's background threads, which compile the Wasm build and collect garbage during the parses. Warm-up
 // parses, alternating the sizes, and keeping the fastest of five runs each filter out the remaining noise; 18 leaves a
 // margin over the ratios of 10.0 to 10.9 measured locally and fails for growth faster than about n^1.25.
-test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
-  const small = '$ a\n'.repeat(2000);
-  const large = '$ a\n'.repeat(20_000);
-  parseCpuTime(large);
-  parseCpuTime(large);
+test.each([
+  { name: 'recovers from an error on each line', unit: '$ a\n', end: '', hasError: true },
+  { name: 'parses nested arrow functions', unit: '(a) => ', end: 'a', hasError: false },
+])('$name in linear time', { timeout: 60_000 }, ({ end, hasError, unit }) => {
+  const small = unit.repeat(2000) + end;
+  const large = unit.repeat(20_000) + end;
+  parseCpuTime(large, hasError);
+  parseCpuTime(large, hasError);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
+    smallFastest = Math.min(smallFastest, parseCpuTime(small, hasError));
+    largeFastest = Math.min(largeFastest, parseCpuTime(large, hasError));
   }
   expect(
     largeFastest / smallFastest,
-    `2,000 lines took ${smallFastest} µs and 20,000 lines ${largeFastest} µs`
+    `2,000 repetitions took ${smallFastest} µs and 20,000 repetitions ${largeFastest} µs`
   ).toBeLessThan(18);
 });
 
-function parseCpuTime(source: string): number {
+function parseCpuTime(source: string, hasError: boolean): number {
   const start = process.threadCpuUsage();
   const tree = parser.parse(source);
   const { system, user } = process.threadCpuUsage(start);
   if (!tree) throw new Error('The parser returned no tree');
-  const { hasError } = tree.rootNode;
+  const actual = tree.rootNode.hasError;
   tree.delete();
-  expect(hasError).toBe(true);
+  expect(actual).toBe(hasError);
   return system + user;
 }

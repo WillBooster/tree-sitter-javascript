@@ -71,12 +71,9 @@ module.exports = grammar({
     sym('escape_sequence'),
     sym('regex_pattern'),
     sym('jsx_text'),
-    // Zero-width tokens after an arrow function's block body that a line break (or `}` or the end of input) follows:
-    // such a function cannot be called, indexed, or used as an operand, so the statement ends there if it can. The
-    // scanner inserts the automatic semicolon right after _arrow_function_block_end, or else emits
-    // _arrow_function_block_continuation, since the arrow function may be, e.g., an argument.
-    sym('_arrow_function_block_end'),
-    sym('_arrow_function_block_continuation'),
+    // Emitted zero-width after an arrow function's block body; records whether a line break ends the statement there, for
+    // the automatic semicolon that follows, since such a function cannot be called, indexed, or used as an operand.
+    sym('_arrow_block_end'),
     // Bindings emit a boundary where the scanner decides from what follows whether a line break ends the declaration;
     // the other flags only select a scanner line-break rule.
     // Keep those flags alternatives to what follows: leading optional flags duplicate parse states.
@@ -98,10 +95,9 @@ module.exports = grammar({
     sym('_export_default'),
     sym('_export_default_declaration'),
     sym('_regex_flags_start'),
-    sym('_sync_function_start'),
-    sym('_async_function_start'),
+    sym('_arrow_body_start'),
+    sym('_async_arrow_body_start'),
     sym('_function_context_end'),
-    sym('_arrow_context_end'),
     sym('_await_identifier'),
     sym('_generator_function_start'),
     sym('_async_generator_function_start'),
@@ -535,7 +531,8 @@ module.exports = grammar({
         $.binary_expression,
         $.ternary_expression,
         $.update_expression,
-        $.yield_expression
+        $.yield_expression,
+        $.arrow_function
       ),
 
     _binary_operand: ($) =>
@@ -544,14 +541,7 @@ module.exports = grammar({
     _unary_operand: ($) => choice($.primary_expression, $.await_expression, $.unary_expression, $.update_expression),
 
     primary_expression: ($) =>
-      choice(
-        $._primary_atom,
-        $.new_expression,
-        $.call_expression,
-        $.member_expression,
-        $.subscript_expression,
-        $.arrow_function
-      ),
+      choice($._primary_atom, $.new_expression, $.call_expression, $.member_expression, $.subscript_expression),
 
     yield_expression: ($) =>
       prec.right(
@@ -803,15 +793,8 @@ module.exports = grammar({
               $._call_signature
             ),
             '=>',
-            sym(async ? '_async_function_start' : '_sync_function_start'),
-            choice(
-              seq(field('body', $.expression), sym('_arrow_context_end')),
-              seq(
-                field('body', $.statement_block),
-                optional(seq(sym('_arrow_function_block_end'), optional(sym('_arrow_function_block_continuation')))),
-                sym('_function_context_end')
-              )
-            )
+            sym(async ? '_async_arrow_body_start' : '_arrow_body_start'),
+            choice(field('body', $.expression), seq(field('body', $.statement_block), sym('_arrow_block_end')))
           )
         )
       ),
@@ -1243,8 +1226,7 @@ module.exports = grammar({
         )
       ),
 
-    _field_initializer: ($) =>
-      seq('=', sym('_sync_function_start'), field('value', $.expression), sym('_arrow_context_end')),
+    _field_initializer: ($) => seq('=', field('value', $.expression)),
 
     formal_parameters: ($) =>
       seq(

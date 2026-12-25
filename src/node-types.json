@@ -34,6 +34,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "arrow_function",
+        "named": true
+      },
+      {
         "type": "assignment_expression",
         "named": true
       },
@@ -115,10 +119,6 @@
     "subtypes": [
       {
         "type": "array",
-        "named": true
-      },
-      {
-        "type": "arrow_function",
         "named": true
       },
       {
