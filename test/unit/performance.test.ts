@@ -47,18 +47,18 @@ for (const grammar of treeSitterJson.grammars) {
 // parses, alternating the sizes, and keeping the fastest of five runs each filter out the remaining noise; 18 leaves a
 // margin over the ratios of 10.0 to 10.9 measured locally and fails for growth faster than about n^1.25.
 test.each([
-  { name: 'recovers from an error on each line', unit: '$ a\n', end: '' },
-  { name: 'parses nested arrow functions', unit: '(a) => ', end: 'a' },
-])('$name in linear time', { timeout: 60_000 }, ({ end, unit }) => {
+  { name: 'recovers from an error on each line', unit: '$ a\n', end: '', hasError: true },
+  { name: 'parses nested arrow functions', unit: '(a) => ', end: 'a', hasError: false },
+])('$name in linear time', { timeout: 60_000 }, ({ end, hasError, unit }) => {
   const small = unit.repeat(2000) + end;
   const large = unit.repeat(20_000) + end;
-  parseCpuTime(large);
-  parseCpuTime(large);
+  parseCpuTime(large, hasError);
+  parseCpuTime(large, hasError);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
+    smallFastest = Math.min(smallFastest, parseCpuTime(small, hasError));
+    largeFastest = Math.min(largeFastest, parseCpuTime(large, hasError));
   }
   expect(
     largeFastest / smallFastest,
@@ -66,11 +66,13 @@ test.each([
   ).toBeLessThan(18);
 });
 
-function parseCpuTime(source: string): number {
+function parseCpuTime(source: string, hasError: boolean): number {
   const start = process.threadCpuUsage();
   const tree = parser.parse(source);
   const { system, user } = process.threadCpuUsage(start);
   if (!tree) throw new Error('The parser returned no tree');
+  const actual = tree.rootNode.hasError;
   tree.delete();
+  expect(actual).toBe(hasError);
   return system + user;
 }
