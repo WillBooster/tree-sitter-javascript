@@ -30,11 +30,11 @@ test('restores the surrounding async context after a field initializer', () => {
 
 test('restores the outer context after an initializer at the serialized context capacity', { timeout: 30_000 }, () => {
   const parser = new Parser().setLanguage(language);
-  const nested = '(function(){'.repeat(8159) + 'await\nvalue;' + '})'.repeat(8159);
+  const nested = '(function(){'.repeat(8160) + 'await\nvalue;' + '})'.repeat(8160);
   const tree = parser.parse(`class C { field = ${nested}; } const after = await outside;`)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('function_expression')).toHaveLength(8159);
+    expect(tree.rootNode.descendantsOfType('function_expression')).toHaveLength(8160);
     expect(tree.rootNode.descendantsOfType('field_definition')).toHaveLength(1);
     expect(tree.rootNode.namedChildren.at(-1)!.type).toBe('lexical_declaration');
     expect(tree.rootNode.descendantsOfType('await_expression').map(({ text }) => text)).toEqual(['await outside']);
