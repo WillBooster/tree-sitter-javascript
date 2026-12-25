@@ -936,17 +936,6 @@
         }
       ]
     },
-    "_let": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": -1,
-        "content": {
-          "type": "PATTERN",
-          "value": "let"
-        }
-      }
-    },
     "lexical_declaration": {
       "type": "SEQ",
       "members": [
@@ -958,15 +947,6 @@
             "members": [
               {
                 "type": "STRING",
-                "value": "let"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_let"
-                },
-                "named": false,
                 "value": "let"
               },
               {
@@ -1715,18 +1695,6 @@
                             "type": "SYMBOL",
                             "name": "_binding"
                           }
-                        },
-                        {
-                          "type": "CHOICE",
-                          "members": [
-                            {
-                              "type": "SYMBOL",
-                              "name": "_initializer"
-                            },
-                            {
-                              "type": "BLANK"
-                            }
-                          ]
                         }
                       ]
                     },
@@ -8889,10 +8857,6 @@
                     },
                     {
                       "type": "STRING",
-                      "value": "let"
-                    },
-                    {
-                      "type": "STRING",
                       "value": "of"
                     },
                     {
@@ -9043,10 +9007,6 @@
         {
           "type": "SYMBOL",
           "name": "_await_identifier"
-        },
-        {
-          "type": "STRING",
-          "value": "let"
         },
         {
           "type": "STRING",
@@ -9413,10 +9373,6 @@
     {
       "type": "SYMBOL",
       "name": "_await_keyword"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_let"
     },
     {
       "type": "SYMBOL",

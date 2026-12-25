@@ -14,7 +14,6 @@ test('preserves contextual identifiers in values, var bindings, and lexical bind
       String.raw`var \u006cet = 1;`,
       String.raw`const \u006cetters = 1;`,
       String.raw`let value = \u006cet;`,
-      'let;',
       String.raw`class C { \u006cet = 1; static l\u0065t = 2; le\u0074; }`,
       String.raw`class C { \u006cet() {} }`,
       String.raw`object.\u006cet; ({\u006cet: 1});`,

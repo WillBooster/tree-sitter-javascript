@@ -24,7 +24,6 @@ enum TokenType {
     STATEMENT_BOUNDARY,
     POSTFIX_UPDATE_END,
     AWAIT_KEYWORD,
-    LET,
     RESOURCE_BINDING_START,
     RESOURCE_BINDING_CONTINUATION,
     PLAIN_RESOURCE_FOR_OF_CONTEXT,
@@ -45,7 +44,6 @@ enum TokenType {
     LINE_BREAK_BEFORE_FROM,
 };
 
-static bool scan_let(TSLexer *lexer);
 static bool is_reserved_word(const char *name, unsigned length);
 static bool is_reserved_statement_keyword(const char *word, unsigned length);
 static bool is_non_statement_reserved_word(const char *word, unsigned length);
@@ -598,10 +596,6 @@ static bool scan_contextual_keyword(Scanner *scanner, TSLexer *lexer, const bool
     if ((valid_symbols[YIELD_KEYWORD] || valid_symbols[YIELD_IDENTIFIER]) && lexer->lookahead == 'y') {
         return scan_yield(scanner, lexer, valid_symbols);
     }
-    if (valid_symbols[LET] && lexer->lookahead == 'l') {
-        lexer->result_symbol = LET;
-        return scan_let(lexer);
-    }
     return false;
 }
 
@@ -802,26 +796,6 @@ static bool scan_binding_end(Scanner *scanner, TSLexer *lexer) {
         (saw_newline || lexer->lookahead == '}' || lexer_eof(lexer) || lexer->is_at_included_range_start(lexer));
     lexer->result_symbol = LINE_BREAK_AFTER_BINDING;
     return true;
-}
-
-static bool scan_let(TSLexer *lexer) {
-    for (const char *word = "let"; *word; word++) {
-        if (lexer->lookahead != *word) return false;
-        advance(lexer);
-    }
-    if (is_identifier_part(lexer->lookahead)) return false;
-    lexer->mark_end(lexer);
-    if (!scan_keyword_trivia(lexer, true, false)) return false;
-    if (lexer->lookahead == '[' || lexer->lookahead == '{') return true;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
-    char name[12];
-    unsigned length = 0;
-    while (is_identifier_part(lexer->lookahead)) {
-        if (length == sizeof(name)) return true;
-        name[length++] = lexer->lookahead < 0x80 ? (char)lexer->lookahead : '?';
-        advance(lexer);
-    }
-    return !is_reserved_word(name, length);
 }
 
 static bool is_reserved_word(const char *name, unsigned length) {
