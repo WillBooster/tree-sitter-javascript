@@ -99,7 +99,6 @@ module.exports = grammar({
     sym('_export_default_declaration'),
     sym('_default_declaration_start'),
     sym('_regex_flags_start'),
-    sym('_argumentless_new_end'),
     sym('_sync_function_start'),
     sym('_async_function_start'),
     sym('_function_context_end'),
@@ -114,9 +113,6 @@ module.exports = grammar({
     sym('_call_arguments_context'),
     sym('_async_keyword'),
     sym('_line_break_before_from'),
-    sym('_class_heritage_end'),
-    sym('_class_heritage_yield_identifier'),
-    sym('_class_heritage_await_identifier'),
   ],
 
   extras: ($) => [$.comment, sym('html_comment'), /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
@@ -134,13 +130,9 @@ module.exports = grammar({
     $._binary_operand,
     $._unary_operand,
     $.primary_expression,
-    $._class_heritage_expression,
-    $._class_heritage_primary,
     $.pattern,
     $._non_rest_pattern,
     $._rest_pattern,
-    $._constructor,
-    $._constructor_chain_base,
   ],
 
   inline: ($) => [
@@ -150,7 +142,6 @@ module.exports = grammar({
     $._semicolon,
     $._identifier,
     $._reserved_identifier,
-    $._expression_identifier,
     $._jsx_attribute,
     $._jsx_element_name,
     $._jsx_child,
@@ -201,7 +192,6 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
-    [$._class_heritage_expression, $._class_heritage_call],
     [$.for_in_clause, $._primary_atom],
     [$._primary_atom, $.rest_pattern],
     [$._primary_atom, $._object_rest_pattern],
@@ -559,7 +549,6 @@ module.exports = grammar({
       choice(
         $._primary_atom,
         $.new_expression,
-        alias($._argumentless_new_expression, $.new_expression),
         $.call_expression,
         $.member_expression,
         $.subscript_expression,
@@ -749,33 +738,7 @@ module.exports = grammar({
         )
       ),
 
-    class_heritage: ($) =>
-      seq('extends', alias($._class_heritage_expression, $.expression), sym('_class_heritage_end')),
-
-    _class_heritage_expression: ($) => alias($._class_heritage_primary, $.primary_expression),
-
-    _class_heritage_primary: ($) =>
-      choice(
-        $._class_heritage_atom,
-        alias($._class_heritage_subscript, $.subscript_expression),
-        alias($._class_heritage_member, $.member_expression),
-        alias($._class_heritage_call, $.call_expression),
-        $.new_expression,
-        alias($._argumentless_new_expression, $.new_expression)
-      ),
-
-    _class_heritage_atom: ($) => primaryAtom($, $._expression_identifier),
-
-    _class_heritage_call: ($) =>
-      callExpression(
-        $,
-        alias($._class_heritage_expression, $.expression),
-        alias($._class_heritage_primary, $.primary_expression)
-      ),
-
-    _class_heritage_member: ($) => memberExpression($, alias($._class_heritage_expression, $.expression)),
-
-    _class_heritage_subscript: ($) => subscriptExpression($, alias($._class_heritage_expression, $.expression)),
+    class_heritage: ($) => seq('extends', $.primary_expression),
 
     function_expression: ($) =>
       prec(
@@ -885,17 +848,21 @@ module.exports = grammar({
 
     optional_chain: () => '?.',
 
-    call_expression: ($) => callExpression($, $.primary_expression, $.primary_expression),
-
-    _primary_atom: ($) => primaryAtom($, $._reserved_identifier),
-
-    new_expression: ($) =>
-      prec(
-        'new',
-        seq('new', field('constructor', alias($._constructor, $.primary_expression)), field('arguments', $.arguments))
+    call_expression: ($) =>
+      choice(
+        prec('call', seq(field('function', choice($.primary_expression, $.import)), field('arguments', $.arguments))),
+        prec('template_call', seq(field('function', $.primary_expression), field('arguments', $.template_string))),
+        prec(
+          'member',
+          seq(
+            field('function', $.primary_expression),
+            field('optional_chain', $.optional_chain),
+            field('arguments', $.arguments)
+          )
+        )
       ),
 
-    _constructor_atom: ($) =>
+    _primary_atom: ($) =>
       choice(
         $._jsx_element,
         $.parenthesized_expression,
@@ -918,27 +885,21 @@ module.exports = grammar({
         $.meta_property
       ),
 
-    _constructor: ($) =>
-      choice(
-        $._constructor_atom,
-        $.new_expression,
-        alias($._argumentless_new_expression, $.new_expression),
-        alias($._constructor_member, $.member_expression),
-        alias($._constructor_subscript, $.subscript_expression),
-        alias($._constructor_tag, $.call_expression)
+    new_expression: ($) =>
+      prec.right(
+        'new',
+        seq('new', field('constructor', $.primary_expression), field('arguments', optional($.arguments)))
       ),
 
-    _constructor_chain_base: ($) =>
-      choice(alias($._constructor, $.primary_expression), alias($._constructor_import, $.call_expression)),
+    await_expression: ($) =>
+      prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression))),
 
-    _constructor_import: ($) => prec('call', seq(field('function', $.import), field('arguments', $.arguments))),
-
-    _constructor_member: ($) =>
+    member_expression: ($) =>
       prec(
         'member',
         seq(
-          field('object', alias($._constructor_chain_base, $.primary_expression)),
-          '.',
+          field('object', choice($.primary_expression, $.import)),
+          choice('.', field('optional_chain', $.optional_chain)),
           field(
             'property',
             choice(
@@ -949,38 +910,17 @@ module.exports = grammar({
         )
       ),
 
-    _constructor_subscript: ($) =>
+    subscript_expression: ($) =>
       prec.right(
         'member',
         seq(
-          field('object', alias($._constructor_chain_base, $.primary_expression)),
+          field('object', $.primary_expression),
+          optional(field('optional_chain', $.optional_chain)),
           '[',
           field('index', $._expressions),
           ']'
         )
       ),
-
-    _constructor_tag: ($) =>
-      prec(
-        'template_call',
-        seq(
-          field('function', alias($._constructor_chain_base, $.primary_expression)),
-          field('arguments', $.template_string)
-        )
-      ),
-
-    _argumentless_new_expression: ($) =>
-      prec.right(
-        'new',
-        seq('new', field('constructor', alias($._constructor, $.primary_expression)), sym('_argumentless_new_end'))
-      ),
-
-    await_expression: ($) =>
-      prec.right('unary_void', seq(alias(sym('_await_keyword'), 'await'), alias($._unary_operand, $.expression))),
-
-    member_expression: ($) => memberExpression($, $.primary_expression),
-
-    subscript_expression: ($) => subscriptExpression($, $.primary_expression),
 
     _lhs_expression: ($) =>
       choice(
@@ -1458,105 +1398,16 @@ module.exports = grammar({
 
     computed_property_name: ($) => seq('[', $.expression, ']'),
 
-    _reserved_identifier: () => contextualIdentifier(false),
-
-    _expression_identifier: () => contextualIdentifier(true),
+    _reserved_identifier: () =>
+      choice(
+        sym('_yield_identifier'),
+        ...MEMBER_MODIFIERS,
+        ...CONTEXTUAL_KEYWORDS.map((word) => (word === 'await' ? sym('_await_identifier') : word))
+      ),
 
     _semicolon: () => choice(sym('_automatic_semicolon'), ';'),
   },
 });
-
-/**
- * @param {boolean} heritage
- */
-function contextualIdentifier(heritage) {
-  const yieldWord = heritage ? sym('_class_heritage_yield_identifier') : sym('_yield_identifier');
-  const awaitWord = heritage ? sym('_class_heritage_await_identifier') : sym('_await_identifier');
-  return choice(
-    yieldWord,
-    ...MEMBER_MODIFIERS,
-    ...CONTEXTUAL_KEYWORDS.map((word) => (word === 'await' ? awaitWord : word))
-  );
-}
-
-/**
- * @param {GrammarSymbols<'import' | 'arguments' | 'template_string' | 'optional_chain'>} $
- * @param {RuleOrLiteral} callee
- * @param {RuleOrLiteral} primary
- */
-function callExpression($, callee, primary) {
-  return choice(
-    prec('call', seq(field('function', choice(callee, $.import)), field('arguments', $.arguments))),
-    prec('template_call', seq(field('function', primary), field('arguments', $.template_string))),
-    prec(
-      'member',
-      seq(field('function', primary), field('optional_chain', $.optional_chain), field('arguments', $.arguments))
-    )
-  );
-}
-
-/**
- * @param {GrammarSymbols<'_jsx_element' | 'parenthesized_expression' | '_identifier' | 'identifier' | 'this' | 'super' | 'number' | 'string' | 'template_string' | 'regex' | 'true' | 'false' | 'null' | 'object' | 'array' | 'function_expression' | 'generator_function' | 'class' | 'meta_property'>} $
- * @param {RuleOrLiteral} identifier
- */
-function primaryAtom($, identifier) {
-  return choice(
-    $._jsx_element,
-    $.parenthesized_expression,
-    $._identifier,
-    aliasWithAsyncKeyword(identifier, $.identifier),
-    $.this,
-    $.super,
-    $.number,
-    $.string,
-    $.template_string,
-    $.regex,
-    $.true,
-    $.false,
-    $.null,
-    $.object,
-    $.array,
-    $.function_expression,
-    $.generator_function,
-    $.class,
-    $.meta_property
-  );
-}
-
-/**
- * @param {GrammarSymbols<'import' | 'optional_chain' | 'private_property_identifier' | 'identifier'>} $
- * @param {RuleOrLiteral} object
- */
-function memberExpression($, object) {
-  return prec(
-    'member',
-    seq(
-      field('object', choice(object, $.import)),
-      choice('.', field('optional_chain', $.optional_chain)),
-      field(
-        'property',
-        choice($.private_property_identifier, reserved('properties', alias($.identifier, sym('property_identifier'))))
-      )
-    )
-  );
-}
-
-/**
- * @param {GrammarSymbols<'optional_chain' | '_expressions'>} $
- * @param {RuleOrLiteral} object
- */
-function subscriptExpression($, object) {
-  return prec.right(
-    'member',
-    seq(
-      field('object', object),
-      optional(field('optional_chain', $.optional_chain)),
-      '[',
-      field('index', $._expressions),
-      ']'
-    )
-  );
-}
 
 /**
  * @param {RuleOrLiteral} property

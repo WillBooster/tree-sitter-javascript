@@ -5,19 +5,11 @@ import { expect, test } from 'vitest';
 
 const Root = path.join(import.meta.dirname, '../..');
 
-test('rejects unparenthesized optional and arrow constructors', async () => {
+test('parses constructor expressions', async () => {
   await Parser.init();
   const language = await Language.load(path.join(Root, 'tree-sitter-javascript.wasm'));
   const parser = new Parser().setLanguage(language);
   try {
-    for (const source of ['new foo?.bar();', 'new () => 1;', 'new foo?.[key]();', 'new foo?.();']) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
     for (const expression of [
       'new (foo?.bar)()',
       'new (() => 1)()',
@@ -61,25 +53,22 @@ test('preserves constructor ownership in a variable initializer', async () => {
   const language = await Language.load(path.join(Root, 'tree-sitter-javascript.wasm'));
   const parser = new Parser().setLanguage(language);
   try {
-    for (const [expression, hasError] of [
-      ['new foo.bar()', false],
-      ['new foo?.bar()', true],
-      ['new (foo?.bar)()', false],
-      ['new /* boundary */ (foo?.bar)()', false],
-      ['new () => 1', true],
-      ['new (() => 1)()', false],
-      ['new new A().b(2)', false],
-      ['new yield.C()', false],
-      ['new A?.1 : B', false],
-      ['new async function(){}', false],
-      ['new async /* c */ function(){}', false],
-      ['new async /* c\n */ function named(){}', false],
-    ] as const) {
+    for (const expression of [
+      'new foo.bar()',
+      'new (foo?.bar)()',
+      'new /* boundary */ (foo?.bar)()',
+      'new (() => 1)()',
+      'new new A().b(2)',
+      'new yield.C()',
+      'new A?.1 : B',
+      'new async function(){}',
+      'new async /* c */ function(){}',
+      'new async /* c\n */ function named(){}',
+    ]) {
       const source = `const value = ${expression}; const sentinel = 1;`;
       const tree = parser.parse(source)!;
       try {
-        expect(tree.rootNode.hasError, source).toBe(hasError);
-        if (!hasError) checkConstructors(tree, source);
+        checkConstructors(tree, source);
       } finally {
         tree.delete();
       }

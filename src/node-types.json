@@ -764,11 +764,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "import",
             "named": true
           },
           {
-            "type": "import",
+            "type": "primary_expression",
             "named": true
           }
         ]
@@ -944,7 +944,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "primary_expression",
           "named": true
         }
       ]
@@ -2085,11 +2085,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "import",
             "named": true
           },
           {
-            "type": "import",
+            "type": "primary_expression",
             "named": true
           }
         ]
@@ -2660,7 +2660,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "primary_expression",
             "named": true
           }
         ]
