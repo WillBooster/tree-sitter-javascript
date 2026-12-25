@@ -243,7 +243,7 @@ static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content);
 static bool is_line_continuation_token(int32_t c);
 static unsigned scan_identifier(TSLexer *lexer, char *word, unsigned capacity, bool skip_contents);
 static void skip_identifier_escape(TSLexer *lexer, bool skip_contents);
-static bool scan_infix_word(TSLexer *lexer, bool skip_characters);
+static bool scan_infix_word(TSLexer *lexer);
 static bool scan_resource_binding(TSLexer *lexer, bool plain_for_of);
 
 // Sets `*scanned_content` when the scan reads past anything but whitespace: the caller must then not start another
@@ -366,7 +366,7 @@ static bool ends_statement_at_next_token(TSLexer *lexer, bool *scanned_content) 
             return lexer->lookahead != '=';
         case 'i':
             *scanned_content = true;
-            return !scan_infix_word(lexer, true);
+            return !scan_infix_word(lexer);
         default:
             return true;
     }
@@ -464,9 +464,9 @@ static bool scan_html_comment_line(TSLexer *lexer) {
     return true;
 }
 
-static bool scan_infix_word(TSLexer *lexer, bool skip_characters) {
+static bool scan_infix_word(TSLexer *lexer) {
     char word[16];
-    unsigned len = scan_identifier(lexer, word, sizeof(word), skip_characters);
+    unsigned len = scan_identifier(lexer, word, sizeof(word), true);
     return is_in_or_instanceof(word, len);
 }
 
