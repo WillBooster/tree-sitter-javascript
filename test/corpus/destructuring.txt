@@ -168,13 +168,12 @@ if ({a: 'b'} {c: 'd'}) {
             (expression_statement
               (identifier)))))
       (MISSING ";"))
-    (expression_statement
-      (function_expression
-        (formal_parameters
-          (identifier))
-        (statement_block
-          (expression_statement
-            (identifier)))))))
+    (function_declaration
+      (formal_parameters
+        (identifier))
+      (statement_block
+        (expression_statement
+          (identifier))))))
 
 ============================================
 Parenthesized targets in destructuring assignments

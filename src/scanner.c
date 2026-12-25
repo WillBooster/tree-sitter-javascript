@@ -31,7 +31,6 @@ enum TokenType {
     PLAIN_RESOURCE_FOR_OF_CONTEXT,
     EXPORT_DEFAULT,
     EXPORT_DEFAULT_DECLARATION,
-    DEFAULT_DECLARATION_START,
     REGEX_FLAGS_START,
     SYNC_FUNCTION_START,
     ASYNC_FUNCTION_START,
@@ -60,11 +59,10 @@ typedef struct {
     // Set where a block arrow, postfix update, or uninitialized binding ends its statement at a line break, and
     // cleared by the token that consumes that statement end.
     bool automatic_semicolon_pending;
-    bool default_declaration_pending;
     FunctionContext functions;
 } Scanner;
 
-static bool scan_export_default(Scanner *scanner, TSLexer *lexer);
+static bool scan_export_default(TSLexer *lexer);
 static bool starts_default_declaration(TSLexer *lexer);
 static bool scan_binding_end(Scanner *scanner, TSLexer *lexer);
 static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks, bool at_line_start);
@@ -78,20 +76,16 @@ void tree_sitter_javascript_external_scanner_destroy(void *payload) { ts_free(pa
 
 unsigned tree_sitter_javascript_external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
-    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 2);
-    if (!function_bytes && !scanner->automatic_semicolon_pending && !scanner->default_declaration_pending) {
-        return 0;
-    }
+    unsigned function_bytes = function_context_serialize(&scanner->functions, buffer + 1);
+    if (!function_bytes && !scanner->automatic_semicolon_pending) return 0;
     buffer[0] = (char)scanner->automatic_semicolon_pending;
-    buffer[1] = (char)scanner->default_declaration_pending;
-    return 2 + function_bytes;
+    return 1 + function_bytes;
 }
 
 void tree_sitter_javascript_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
     Scanner *scanner = (Scanner *)payload;
     scanner->automatic_semicolon_pending = length > 0 && buffer[0];
-    scanner->default_declaration_pending = length > 1 && buffer[1];
-    function_context_deserialize(&scanner->functions, length >= 2 ? buffer + 2 : buffer, length >= 2 ? length - 2 : 0);
+    function_context_deserialize(&scanner->functions, length ? buffer + 1 : buffer, length ? length - 1 : 0);
 }
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -766,19 +760,9 @@ bool tree_sitter_javascript_external_scanner_scan(void *payload, TSLexer *lexer,
         return scan_template_chars(lexer, TEMPLATE_CHARS);
     }
 
-    if (valid_symbols[EXPORT_DEFAULT] ||
-        (valid_symbols[DEFAULT_DECLARATION_START] && scanner->default_declaration_pending)) {
+    if (valid_symbols[EXPORT_DEFAULT]) {
         while (is_whitespace(lexer->lookahead)) skip(lexer);
-        if (valid_symbols[EXPORT_DEFAULT] && lexer->lookahead == 'd') {
-            return scan_export_default(scanner, lexer);
-        }
-        if (valid_symbols[DEFAULT_DECLARATION_START] && scanner->default_declaration_pending &&
-            (lexer->lookahead == '@' || lexer->lookahead == 'a' || lexer->lookahead == 'c' || lexer->lookahead == 'f')) {
-            lexer->mark_end(lexer);
-            lexer->result_symbol = DEFAULT_DECLARATION_START;
-            scanner->default_declaration_pending = false;
-            return true;
-        }
+        if (lexer->lookahead == 'd') return scan_export_default(lexer);
     }
 
     if (valid_symbols[POSTFIX_UPDATE_END]) {
@@ -927,10 +911,7 @@ static bool is_non_statement_reserved_word(const char *word, unsigned length) {
     }
 }
 
-static bool scan_export_default(Scanner *scanner, TSLexer *lexer) {
-    while (is_whitespace(lexer->lookahead)) {
-        skip(lexer);
-    }
+static bool scan_export_default(TSLexer *lexer) {
     for (const char *word = "default"; *word; word++) {
         if (lexer->lookahead != *word) {
             return false;
@@ -941,8 +922,7 @@ static bool scan_export_default(Scanner *scanner, TSLexer *lexer) {
         return false;
     }
     lexer->mark_end(lexer);
-    scanner->default_declaration_pending = starts_default_declaration(lexer);
-    lexer->result_symbol = scanner->default_declaration_pending ? EXPORT_DEFAULT_DECLARATION : EXPORT_DEFAULT;
+    lexer->result_symbol = starts_default_declaration(lexer) ? EXPORT_DEFAULT_DECLARATION : EXPORT_DEFAULT;
     return true;
 }
 

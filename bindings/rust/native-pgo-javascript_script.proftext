@@ -593,11 +593,10 @@ scanner.c:scan_contextual_keyword
 
 scanner.c:scan_export_default
 # Func Hash:
-9268427403188801519
+3147854498120426730
 # Num Counters:
-6
+5
 # Counter Values:
-0
 0
 0
 0
@@ -1074,15 +1073,13 @@ tree_sitter_javascript_script_external_scanner_create
 
 tree_sitter_javascript_script_external_scanner_deserialize
 # Func Hash:
-63512302183262
+3785549
 # Num Counters:
-7
+5
 # Counter Values:
 158118
 139154
 115
-139154
-0
 139154
 139154
 
@@ -1096,9 +1093,9 @@ tree_sitter_javascript_script_external_scanner_destroy
 
 tree_sitter_javascript_script_external_scanner_scan
 # Func Hash:
-16115836072762396871
+3847893356752751911
 # Num Counters:
-123
+108
 # Counter Values:
 158118
 158105
@@ -1126,21 +1123,6 @@ tree_sitter_javascript_script_external_scanner_scan
 49
 2374
 13
-0
-148721
-16688
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
 0
 0
 0
@@ -1226,13 +1208,11 @@ tree_sitter_javascript_script_external_scanner_scan
 
 tree_sitter_javascript_script_external_scanner_serialize
 # Func Hash:
-184148022484632664
+44970896098392
 # Num Counters:
-6
+4
 # Counter Values:
 7364
-2130
-2130
 2130
 2152
 2130

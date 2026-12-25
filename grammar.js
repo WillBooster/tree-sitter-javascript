@@ -97,7 +97,6 @@ module.exports = grammar({
     sym('_plain_resource_for_of_context'),
     sym('_export_default'),
     sym('_export_default_declaration'),
-    sym('_default_declaration_start'),
     sym('_regex_flags_start'),
     sym('_sync_function_start'),
     sym('_async_function_start'),
@@ -724,15 +723,9 @@ module.exports = grammar({
       prec(
         'declaration',
         seq(
-          choice(
-            seq(
-              sym('_default_declaration_start'),
-              repeat(field('decorator', $.decorator)),
-              'class',
-              field('name', optional($.identifier))
-            ),
-            seq(repeat(field('decorator', $.decorator)), 'class', field('name', $.identifier))
-          ),
+          repeat(field('decorator', $.decorator)),
+          'class',
+          field('name', optional($.identifier)),
           optional($.class_heritage),
           field('body', $.class_body)
         )
@@ -758,15 +751,9 @@ module.exports = grammar({
         'declaration',
         functionContext((async) =>
           seq(
-            choice(
-              seq(
-                sym('_default_declaration_start'),
-                ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-                'function',
-                field('name', optional($.identifier))
-              ),
-              seq(...(async ? [alias(sym('_async_keyword'), 'async')] : []), 'function', field('name', $.identifier))
-            ),
+            ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
+            'function',
+            field('name', optional($.identifier)),
             functionScope(async, seq($._call_signature, field('body', $.statement_block)))
           )
         )
@@ -791,21 +778,10 @@ module.exports = grammar({
         'declaration',
         functionContext((async) =>
           seq(
-            choice(
-              seq(
-                sym('_default_declaration_start'),
-                ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-                'function',
-                '*',
-                field('name', optional($.identifier))
-              ),
-              seq(
-                ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
-                'function',
-                '*',
-                field('name', $.identifier)
-              )
-            ),
+            ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
+            'function',
+            '*',
+            field('name', optional($.identifier)),
             functionScope(async, seq($._call_signature, field('body', $.statement_block)), 'generator_function')
           )
         )
@@ -1322,23 +1298,13 @@ module.exports = grammar({
               ...(async ? [alias(sym('_async_keyword'), 'async')] : []),
               ...(generator ? ['*'] : [optional(choice('get', 'set'))]),
               field('name', $._property_name),
-              choice(
-                functionScope(
-                  async,
-                  seq(
-                    field('parameters', $.formal_parameters),
-                    field('body', alias($._class_member_body, $.statement_block))
-                  ),
-                  generator ? 'generator_function' : 'function_signature'
+              functionScope(
+                async,
+                seq(
+                  field('parameters', $.formal_parameters),
+                  field('body', alias($._class_member_body, $.statement_block))
                 ),
-                ...(generator
-                  ? []
-                  : [
-                      seq(
-                        field('parameters', $.formal_parameters),
-                        functionScope(async, field('body', alias($._class_member_body, $.statement_block)), 'function')
-                      ),
-                    ])
+                generator ? 'generator_function' : 'function_signature'
               )
             )
           )
@@ -1462,9 +1428,8 @@ function functionContext(makeRule) {
 /**
  * @param {boolean} async
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} content
- * @param {'function_signature' | 'generator_function' | 'function'} [kind]
+ * @param {'function_signature' | 'generator_function'} [kind]
  */
 function functionScope(async, content, kind = 'function_signature') {
-  const name = kind === 'function' && !async ? 'sync_function' : `${async ? 'async_' : ''}${kind}`;
-  return seq(sym(`_${name}_start`), content, sym('_function_context_end'));
+  return seq(sym(`_${async ? 'async_' : ''}${kind}_start`), content, sym('_function_context_end'));
 }
