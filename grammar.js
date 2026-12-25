@@ -180,8 +180,6 @@ module.exports = grammar({
     [$.meta_property, $.import],
     [$.import_statement, $.import],
     [$.export_statement, $.primary_expression],
-    [$.lexical_declaration, $._primary_atom],
-    [$.for_lexical_declaration, $._primary_atom],
   ],
 
   conflicts: ($) => [
@@ -420,8 +418,7 @@ module.exports = grammar({
           seq(
             choice(
               field('left', choice($._lhs_expression, $.parenthesized_expression)),
-              seq(field('kind', 'var'), field('left', $._binding)),
-              prec.dynamic(1, seq(field('kind', choice('let', 'const')), field('left', $._binding)))
+              seq(field('kind', choice('var', 'let', 'const')), field('left', $._binding))
             ),
             field('operator', choice('in', 'of'))
           ),

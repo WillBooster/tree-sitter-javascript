@@ -1676,8 +1676,21 @@
                           "type": "FIELD",
                           "name": "kind",
                           "content": {
-                            "type": "STRING",
-                            "value": "var"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "var"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "let"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "const"
+                              }
+                            ]
                           }
                         },
                         {
@@ -1689,40 +1702,6 @@
                           }
                         }
                       ]
-                    },
-                    {
-                      "type": "PREC_DYNAMIC",
-                      "value": 1,
-                      "content": {
-                        "type": "SEQ",
-                        "members": [
-                          {
-                            "type": "FIELD",
-                            "name": "kind",
-                            "content": {
-                              "type": "CHOICE",
-                              "members": [
-                                {
-                                  "type": "STRING",
-                                  "value": "let"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": "const"
-                                }
-                              ]
-                            }
-                          },
-                          {
-                            "type": "FIELD",
-                            "name": "left",
-                            "content": {
-                              "type": "SYMBOL",
-                              "name": "_binding"
-                            }
-                          }
-                        ]
-                      }
                     }
                   ]
                 },
@@ -9375,26 +9354,6 @@
       {
         "type": "SYMBOL",
         "name": "primary_expression"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
-        "name": "lexical_declaration"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "_primary_atom"
-      }
-    ],
-    [
-      {
-        "type": "SYMBOL",
-        "name": "for_lexical_declaration"
-      },
-      {
-        "type": "SYMBOL",
-        "name": "_primary_atom"
       }
     ]
   ],
