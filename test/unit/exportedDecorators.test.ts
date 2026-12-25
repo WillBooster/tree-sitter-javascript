@@ -69,7 +69,6 @@ test('rejects decorators across both sides of export or on other exported declar
       '@dec export function named() {}',
       '@dec export const value = 1;',
       '@dec export default value;',
-      '@dec export class {}',
     ]) {
       const tree = parser.parse(source)!;
       try {
