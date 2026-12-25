@@ -24,7 +24,6 @@ enum TokenType {
     STATEMENT_BOUNDARY,
     POSTFIX_UPDATE_END,
     AWAIT_KEYWORD,
-    LET,
     RESOURCE_BINDING_START,
     RESOURCE_BINDING_CONTINUATION,
     PLAIN_RESOURCE_FOR_OF_CONTEXT,
@@ -45,7 +44,6 @@ enum TokenType {
     LINE_BREAK_BEFORE_FROM,
 };
 
-static bool scan_let(TSLexer *lexer);
 static bool is_reserved_word(const char *name, unsigned length);
 static bool is_reserved_statement_keyword(const char *word, unsigned length);
 static bool is_non_statement_reserved_word(const char *word, unsigned length);
@@ -62,7 +60,7 @@ typedef struct {
 static bool scan_export_default(TSLexer *lexer);
 static bool starts_default_declaration(TSLexer *lexer);
 static bool scan_binding_end(Scanner *scanner, TSLexer *lexer);
-static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks, bool at_line_start);
+static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks);
 static bool scan_slash_comment(TSLexer *lexer, bool *saw_newline, bool skip_contents, bool require_closed);
 static bool scan_async_start(TSLexer *lexer, const bool *valid_symbols);
 static bool await_is_identifier(const Scanner *scanner);
@@ -588,7 +586,7 @@ static bool await_is_identifier(const Scanner *scanner) {
 static bool scan_async_start(TSLexer *lexer, const bool *valid_symbols) {
     lexer->mark_end(lexer);
     lexer->result_symbol = ASYNC_KEYWORD;
-    return scan_keyword_trivia(lexer, false, true) && valid_symbols[ASYNC_KEYWORD];
+    return scan_keyword_trivia(lexer, false) && valid_symbols[ASYNC_KEYWORD];
 }
 
 static bool scan_contextual_keyword(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
@@ -597,10 +595,6 @@ static bool scan_contextual_keyword(Scanner *scanner, TSLexer *lexer, const bool
     }
     if ((valid_symbols[YIELD_KEYWORD] || valid_symbols[YIELD_IDENTIFIER]) && lexer->lookahead == 'y') {
         return scan_yield(scanner, lexer, valid_symbols);
-    }
-    if (valid_symbols[LET] && lexer->lookahead == 'l') {
-        lexer->result_symbol = LET;
-        return scan_let(lexer);
     }
     return false;
 }
@@ -804,26 +798,6 @@ static bool scan_binding_end(Scanner *scanner, TSLexer *lexer) {
     return true;
 }
 
-static bool scan_let(TSLexer *lexer) {
-    for (const char *word = "let"; *word; word++) {
-        if (lexer->lookahead != *word) return false;
-        advance(lexer);
-    }
-    if (is_identifier_part(lexer->lookahead)) return false;
-    lexer->mark_end(lexer);
-    if (!scan_keyword_trivia(lexer, true, false)) return false;
-    if (lexer->lookahead == '[' || lexer->lookahead == '{') return true;
-    if (!is_identifier_part(lexer->lookahead) || is_ascii_digit(lexer->lookahead)) return false;
-    char name[12];
-    unsigned length = 0;
-    while (is_identifier_part(lexer->lookahead)) {
-        if (length == sizeof(name)) return true;
-        name[length++] = lexer->lookahead < 0x80 ? (char)lexer->lookahead : '?';
-        advance(lexer);
-    }
-    return !is_reserved_word(name, length);
-}
-
 static bool is_reserved_word(const char *name, unsigned length) {
     return is_reserved_statement_keyword(name, length) || is_non_statement_reserved_word(name, length);
 }
@@ -875,21 +849,21 @@ static bool scan_export_default(TSLexer *lexer) {
 }
 
 static bool starts_default_declaration(TSLexer *lexer) {
-    if (!scan_keyword_trivia(lexer, true, true)) return false;
+    if (!scan_keyword_trivia(lexer, true)) return false;
     if (lexer->lookahead == '@') return true;
     char word[16];
     unsigned len = scan_identifier(lexer, word, sizeof(word), false);
     if (WORD_EQ(word, len, "function") || WORD_EQ(word, len, "class")) return true;
-    if (!WORD_EQ(word, len, "async") || !scan_keyword_trivia(lexer, false, true)) return false;
+    if (!WORD_EQ(word, len, "async") || !scan_keyword_trivia(lexer, false)) return false;
     len = scan_identifier(lexer, word, sizeof(word), false);
     return WORD_EQ(word, len, "function");
 }
 
-static bool skip_trivia_whitespace(TSLexer *lexer, bool allow_line_breaks, bool *at_line_start);
+static bool skip_trivia_whitespace(TSLexer *lexer, bool allow_line_breaks);
 
-static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks, bool at_line_start) {
-    while (skip_trivia_whitespace(lexer, allow_line_breaks, &at_line_start)) {
-        if (lexer->lookahead == '<' || (at_line_start && lexer->lookahead == '-')) {
+static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks) {
+    while (skip_trivia_whitespace(lexer, allow_line_breaks)) {
+        if (lexer->lookahead == '<' || lexer->lookahead == '-') {
             if (!scan_html_comment_line(lexer)) return false;
             continue;
         }
@@ -898,16 +872,13 @@ static bool scan_keyword_trivia(TSLexer *lexer, bool allow_line_breaks, bool at_
         if (!scan_slash_comment(lexer, &comment_newline, false, true) || (!allow_line_breaks && comment_newline)) {
             return false;
         }
-        at_line_start |= comment_newline;
     }
     return false;
 }
 
-static bool skip_trivia_whitespace(TSLexer *lexer, bool allow_line_breaks, bool *at_line_start) {
+static bool skip_trivia_whitespace(TSLexer *lexer, bool allow_line_breaks) {
     while (is_whitespace(lexer->lookahead)) {
-        bool newline = is_line_terminator(lexer->lookahead);
-        if (!allow_line_breaks && newline) return false;
-        *at_line_start |= newline;
+        if (!allow_line_breaks && is_line_terminator(lexer->lookahead)) return false;
         advance(lexer);
     }
     return true;

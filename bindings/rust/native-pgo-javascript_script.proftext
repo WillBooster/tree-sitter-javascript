@@ -4,7 +4,7 @@ scanner.c:advance
 # Num Counters:
 1
 # Counter Values:
-3687
+1072
 
 scanner.c:await_is_identifier
 # Func Hash:
@@ -21,9 +21,9 @@ scanner.c:bytes_equal
 # Num Counters:
 3
 # Counter Values:
-1158
-2336
-945
+474
+1587
+261
 
 scanner.c:check_resource_binding_word
 # Func Hash:
@@ -147,9 +147,9 @@ scanner.c:function_context_serialize
 # Num Counters:
 3
 # Counter Values:
-6869
-2196
-29
+6559
+2188
+27
 
 scanner.c:hex_digit_value
 # Func Hash:
@@ -172,7 +172,7 @@ scanner.c:is_ascii_digit
 # Num Counters:
 1
 # Counter Values:
-2351
+1478
 
 scanner.c:is_ascii_letter
 # Func Hash:
@@ -180,7 +180,7 @@ scanner.c:is_ascii_letter
 # Num Counters:
 1
 # Counter Values:
-9594
+7346
 
 scanner.c:is_identifier_part
 # Func Hash:
@@ -188,16 +188,16 @@ scanner.c:is_identifier_part
 # Num Counters:
 12
 # Counter Values:
-9594
-9594
-1700
-1700
-1700
-1700
-1707
-1700
-1758
-1707
+7346
+7346
+1121
+1121
+1121
+1121
+1124
+1121
+1174
+1124
 0
 0
 
@@ -255,10 +255,10 @@ scanner.c:is_line_terminator
 # Num Counters:
 6
 # Counter Values:
-50756
-50756
-48296
-48296
+50462
+50462
+48002
+48002
 0
 0
 
@@ -268,31 +268,31 @@ scanner.c:is_non_statement_reserved_word
 # Num Counters:
 25
 # Counter Values:
-269
 0
-2
-13
-39
-39
-39
-39
-39
-39
-39
-16
-16
-16
-16
-16
-20
-20
-20
-20
-20
-21
-11
-9
-138
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
 
 scanner.c:is_reserved_statement_keyword
 # Func Hash:
@@ -300,42 +300,42 @@ scanner.c:is_reserved_statement_keyword
 # Num Counters:
 36
 # Counter Values:
-269
 0
-2
-2
-2
-13
-13
-13
-13
-13
-39
-39
-39
-39
-39
-16
-16
-16
-16
-16
-16
-16
-16
-16
-20
-20
-20
-20
-20
-21
-21
-21
-11
-11
-11
-147
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
 
 scanner.c:is_reserved_word
 # Func Hash:
@@ -343,9 +343,9 @@ scanner.c:is_reserved_word
 # Num Counters:
 3
 # Counter Values:
-269
-269
-269
+0
+0
+0
 
 scanner.c:is_whitespace
 # Func Hash:
@@ -353,10 +353,10 @@ scanner.c:is_whitespace
 # Num Counters:
 18
 # Counter Values:
-278571
-278541
-223732
-153861
+277967
+277937
+223422
+153551
 0
 0
 0
@@ -559,9 +559,9 @@ scanner.c:scan_character_reference
 
 scanner.c:scan_contextual_keyword
 # Func Hash:
-17750446384031674011
+6503894487011696251
 # Num Counters:
-16
+13
 # Counter Values:
 145619
 1060
@@ -576,9 +576,6 @@ scanner.c:scan_contextual_keyword
 64
 98946
 86318
-339
-16482
-339
 
 scanner.c:scan_export_default
 # Func Hash:
@@ -719,43 +716,21 @@ scanner.c:scan_jsx_text
 
 scanner.c:scan_keyword_trivia
 # Func Hash:
-16300059137996518229
+17786558169613213433
 # Num Counters:
-12
+11
 # Counter Values:
-411
-411
+101
+101
 0
-411
+101
+101
+0
 101
 0
 0
-411
 0
 0
-0
-0
-
-scanner.c:scan_let
-# Func Hash:
-5458730358829667348
-# Num Counters:
-14
-# Counter Values:
-339
-990
-29
-0
-0
-21
-307
-289
-0
-289
-289
-1380
-20
-1360
 
 scanner.c:scan_line_break_rule
 # Func Hash:
@@ -977,8 +952,8 @@ scanner.c:skip_trivia_whitespace
 # Num Counters:
 5
 # Counter Values:
-411
-390
+101
+96
 0
 96
 0
@@ -1005,8 +980,8 @@ scanner.c:word_equals
 # Num Counters:
 3
 # Counter Values:
-2807
-1158
+2123
+474
 213
 
 tree_sitter_javascript_script
@@ -1137,18 +1112,18 @@ tree_sitter_javascript_script_external_scanner_scan
 111341
 86
 277
-33162
+33048
 277
 71
-83447
-83447
-83447
-83447
-83447
+83561
+83561
+83561
+83561
+83561
 116332
-83447
-83439
-83376
+83561
+83553
+83490
 
 tree_sitter_javascript_script_external_scanner_serialize
 # Func Hash:
@@ -1156,7 +1131,7 @@ tree_sitter_javascript_script_external_scanner_serialize
 # Num Counters:
 4
 # Counter Values:
-6869
-2174
-2196
-2174
+6559
+2166
+2188
+2166

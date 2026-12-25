@@ -589,8 +589,6 @@ for (var i = 0
   ; i++) {
 }
 
-for (let in {});
-
 for (let j 
   of k);
 
@@ -653,11 +651,6 @@ for (var j
   (for_in_statement
     header: (for_in_clause
       left: (identifier)
-      right: (object))
-    body: (empty_statement))
-  (for_in_statement
-    header: (for_in_clause
-      left: (identifier)
       right: (identifier))
     body: (empty_statement))
   (for_in_statement
@@ -689,8 +682,6 @@ for (x.y in a) {}
 for ([a, b] in c) {}
 
 for ((a) in b) {}
-
-for (var foo = bar in baz) {}
 
 ---
 
@@ -758,12 +749,6 @@ for (var foo = bar in baz) {}
     (for_in_clause
       (parenthesized_expression
         (identifier))
-      (identifier))
-    (statement_block))
-  (for_in_statement
-    (for_in_clause
-      (identifier)
-      (identifier)
       (identifier))
     (statement_block)))
 
@@ -1851,7 +1836,7 @@ obj.export;
       (property_identifier))))
 
 ================================================================================
-Let declarations across line breaks and contextual identifier expressions
+Let declarations across line breaks
 ================================================================================
 
 let
@@ -1872,17 +1857,6 @@ let
 非常に長い識別子;
 let
 \u0065scaped;
-let + 5;
-let.foo;
-let(foo);
-let
-++x;
-let
-class C {}
-let
-function f() {}
-let
-instanceof Object;
 
 let
 <!-- comment
@@ -1927,39 +1901,6 @@ endName;
       (identifier)))
   (lexical_declaration
     (variable_declarator
-      (identifier)))
-  (expression_statement
-    (binary_expression
-      (identifier)
-      (number)))
-  (expression_statement
-    (member_expression
-      (identifier)
-      (property_identifier)))
-  (expression_statement
-    (call_expression
-      (identifier)
-      (arguments
-        (identifier))))
-  (expression_statement
-    (identifier))
-  (expression_statement
-    (update_expression
-      (identifier)))
-  (expression_statement
-    (identifier))
-  (class_declaration
-    (identifier)
-    (class_body))
-  (expression_statement
-    (identifier))
-  (function_declaration
-    (identifier)
-    (formal_parameters)
-    (statement_block))
-  (expression_statement
-    (binary_expression
-      (identifier)
       (identifier)))
   (lexical_declaration
     (html_comment)

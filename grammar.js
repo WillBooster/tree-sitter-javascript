@@ -53,7 +53,7 @@ const RESERVED_WORDS = [
 ];
 
 const MEMBER_MODIFIERS = ['get', 'set', 'static'];
-const CONTEXTUAL_KEYWORDS = ['async', 'await', 'let', 'of', 'using'];
+const CONTEXTUAL_KEYWORDS = ['async', 'await', 'of', 'using'];
 const CLASSIC_ASSIGNMENT_OPERATORS = ['+=', '-=', '*=', '/=', '%=', '^=', '&=', '|=', '>>=', '>>>=', '<<=', '**='];
 
 // oxlint-disable-next-line unicorn/prefer-module -- This package is CommonJS, so tree-sitter loads grammar.js as CommonJS.
@@ -88,7 +88,6 @@ module.exports = grammar({
     // statement, for the automatic semicolon that follows.
     sym('_postfix_update_end'),
     sym('_await_keyword'),
-    sym('_let'),
     sym('_resource_binding_start'),
     sym('_resource_binding_continuation'),
     sym('_plain_resource_for_of_context'),
@@ -181,8 +180,6 @@ module.exports = grammar({
     [$.meta_property, $.import],
     [$.import_statement, $.import],
     [$.export_statement, $.primary_expression],
-    [$.lexical_declaration, $._primary_atom],
-    [$.for_lexical_declaration, $._primary_atom],
   ],
 
   conflicts: ($) => [
@@ -328,10 +325,8 @@ module.exports = grammar({
 
     variable_declaration: ($) => seq('var', commaSep1($.variable_declarator), $._semicolon),
 
-    _let: () => token(prec(-1, /let/)),
-
     lexical_declaration: ($) =>
-      seq(field('kind', choice('let', alias($._let, 'let'), 'const')), commaSep1($.variable_declarator), $._semicolon),
+      seq(field('kind', choice('let', 'const')), commaSep1($.variable_declarator), $._semicolon),
 
     using_declaration: ($) =>
       seq(
@@ -423,8 +418,7 @@ module.exports = grammar({
           seq(
             choice(
               field('left', choice($._lhs_expression, $.parenthesized_expression)),
-              seq(field('kind', 'var'), field('left', $._binding), optional($._initializer)),
-              prec.dynamic(1, seq(field('kind', choice('let', 'const')), field('left', $._binding)))
+              seq(field('kind', choice('var', 'let', 'const')), field('left', $._binding))
             ),
             field('operator', choice('in', 'of'))
           ),
