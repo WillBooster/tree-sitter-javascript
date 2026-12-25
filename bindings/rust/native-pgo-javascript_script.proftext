@@ -716,16 +716,15 @@ scanner.c:scan_jsx_text
 
 scanner.c:scan_keyword_trivia
 # Func Hash:
-16300059137996518229
+17786558169613213433
 # Num Counters:
-12
+11
 # Counter Values:
 101
 101
 0
 101
 101
-0
 0
 101
 0
