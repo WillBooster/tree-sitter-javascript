@@ -108,6 +108,13 @@ module.exports = grammar({
     sym('_line_break_before_from'),
   ],
 
+  // Without these tokens, a state reads the words as an identifier or not at all.
+  mergeableExternals: ($) =>
+    ['_await_keyword', '_await_identifier', '_yield_keyword', '_yield_identifier', '_async_keyword'].map((name) => ({
+      token: sym(name),
+      unless: [$.identifier],
+    })),
+
   extras: ($) => [$.comment, sym('html_comment'), /[\s\p{Zs}\uFEFF\u2028\u2029\u2060\u200B]/u],
 
   reserved: {
@@ -136,7 +143,6 @@ module.exports = grammar({
     $._identifier,
     $._reserved_identifier,
     $._jsx_attribute,
-    $._jsx_element_name,
     $._jsx_child,
     $._jsx_element,
     $._jsx_attribute_name,
@@ -144,7 +150,6 @@ module.exports = grammar({
     $._jsx_identifier,
     $._lhs_expression,
     $._object_rest_target,
-    $._binding,
   ],
 
   precedences: ($) => [
@@ -232,23 +237,11 @@ module.exports = grammar({
     _decorated_export_declaration: ($) => alias($._decorated_export_class, $.class_declaration),
 
     _decorated_export_class: ($) =>
-      prec(
-        'declaration',
-        seq(
-          repeat1(field('decorator', $.decorator)),
-          'export',
-          choice(
-            seq('class', field('name', $.identifier)),
-            seq('default', 'class', field('name', optional($.identifier)))
-          ),
-          optional($.class_heritage),
-          field('body', $.class_body)
-        )
-      ),
+      prec('declaration', seq(repeat1(field('decorator', $.decorator)), 'export', optional('default'), $._class_tail)),
 
     namespace_export: ($) => seq('*', 'as', $._module_export_name),
 
-    export_clause: ($) => seq('{', commaSep($.export_specifier), optional(','), '}'),
+    export_clause: ($) => seq('{', trailingCommaSep($.export_specifier), '}'),
 
     export_specifier: ($) =>
       seq(field('name', $._module_export_name), optional(seq('as', field('alias', $._module_export_name)))),
@@ -281,7 +274,7 @@ module.exports = grammar({
 
     namespace_import: ($) => seq('*', 'as', $.identifier),
 
-    named_imports: ($) => seq('{', commaSep($.import_specifier), optional(','), '}'),
+    named_imports: ($) => seq('{', trailingCommaSep($.import_specifier), '}'),
 
     import_specifier: ($) =>
       choice(
@@ -690,29 +683,12 @@ module.exports = grammar({
 
     _jsx_attribute_value: ($) => choice(alias($._jsx_string, $.string), $.jsx_expression, $._jsx_element),
 
-    class: ($) =>
-      prec(
-        'literal',
-        seq(
-          repeat(field('decorator', $.decorator)),
-          'class',
-          field('name', optional($.identifier)),
-          optional($.class_heritage),
-          field('body', $.class_body)
-        )
-      ),
+    class: ($) => prec('literal', seq(repeat(field('decorator', $.decorator)), $._class_tail)),
 
-    class_declaration: ($) =>
-      prec(
-        'declaration',
-        seq(
-          repeat(field('decorator', $.decorator)),
-          'class',
-          field('name', optional($.identifier)),
-          optional($.class_heritage),
-          field('body', $.class_body)
-        )
-      ),
+    class_declaration: ($) => prec('declaration', seq(repeat(field('decorator', $.decorator)), $._class_tail)),
+
+    _class_tail: ($) =>
+      seq('class', field('name', optional($.identifier)), optional($.class_heritage), field('body', $.class_body)),
 
     class_heritage: ($) => seq('extends', $.primary_expression),
 
@@ -1354,10 +1330,7 @@ module.exports = grammar({
  * @param {RuleOrLiteral} rest
  */
 function objectPattern(property, rest) {
-  return prec(
-    'object',
-    seq('{', optional(choice(seq(commaSep1(property), optional(seq(',', optional(rest)))), rest)), '}')
-  );
+  return prec('object', seq('{', repeat(seq(property, ',')), optional(choice(property, rest)), '}'));
 }
 
 /**
@@ -1389,10 +1362,10 @@ function commaSep(rule) {
 /**
  * @param {import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} rule
  *
- * @returns {import('@willbooster/web-tree-sitter/dsl').ChoiceRule}
+ * @returns {import('@willbooster/web-tree-sitter/dsl').SeqRule}
  */
 function trailingCommaSep(rule) {
-  return optional(seq(commaSep1(rule), optional(',')));
+  return seq(repeat(seq(rule, ',')), optional(rule));
 }
 
 /** @param {(isAsync: boolean) => import('@willbooster/web-tree-sitter/dsl').RuleOrLiteral} makeRule */
