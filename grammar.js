@@ -140,7 +140,6 @@ module.exports = grammar({
     $._formal_parameter,
     $._expressions,
     $._semicolon,
-    $._identifier,
     $._reserved_identifier,
     $._jsx_attribute,
     $._jsx_child,
@@ -192,7 +191,7 @@ module.exports = grammar({
     [$._primary_atom, $.rest_pattern],
     [$._primary_atom, $._object_rest_pattern],
     [$._primary_atom, $._non_rest_pattern],
-    [$.arrow_function, $._primary_atom],
+    [$.arrow_function, $._identifier],
     [$.for_in_clause, $.primary_expression],
     [$.primary_expression, $.rest_pattern],
     [$.primary_expression, $._object_rest_pattern],
@@ -795,7 +794,6 @@ module.exports = grammar({
         $._jsx_element,
         $.parenthesized_expression,
         $._identifier,
-        aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
         $.this,
         $.super,
         $.number,
@@ -851,13 +849,7 @@ module.exports = grammar({
       ),
 
     _lhs_expression: ($) =>
-      choice(
-        $.member_expression,
-        $.subscript_expression,
-        $._identifier,
-        aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
-        $._destructuring_pattern
-      ),
+      choice($.member_expression, $.subscript_expression, $._identifier, $._destructuring_pattern),
 
     assignment_expression: ($) =>
       prec.right(
@@ -865,14 +857,7 @@ module.exports = grammar({
         seq(field('left', choice($._lhs_expression, $.parenthesized_expression)), '=', field('right', $.expression))
       ),
 
-    _augmented_assignment_lhs: ($) =>
-      choice(
-        $.member_expression,
-        $.subscript_expression,
-        aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
-        $._identifier,
-        $.parenthesized_expression
-      ),
+    _augmented_assignment_lhs: ($) => simpleAssignmentTarget($),
 
     augmented_assignment_expression: ($) =>
       prec.right(
@@ -1072,12 +1057,7 @@ module.exports = grammar({
       return token(choice(hexLiteral, decimalLiteral, binaryLiteral, octalLiteral, bigintLiteral));
     },
 
-    // 'undefined' is syntactically a regular identifier in JavaScript.
-    // However, its main use is as the read-only global variable whose
-    // value is [undefined], for which there's no literal representation
-    // unlike 'null'. We gave it its own rule so it's easy to
-    // highlight in text editors and other applications.
-    _identifier: ($) => choice($.undefined, $.identifier),
+    _identifier: ($) => choice($.undefined, $.identifier, aliasWithAsyncKeyword($._reserved_identifier, $.identifier)),
 
     identifier: () => {
       const alpha =
@@ -1229,14 +1209,7 @@ module.exports = grammar({
     _object_rest_pattern: ($) => prec.right(seq('...', $._object_rest_target)),
 
     /** Object-rest targets: any parenthesized expression is admitted, a bare nested destructuring pattern is not. */
-    _object_rest_target: ($) =>
-      choice(
-        $.member_expression,
-        $.subscript_expression,
-        $._identifier,
-        aliasWithAsyncKeyword($._reserved_identifier, $.identifier),
-        $.parenthesized_expression
-      ),
+    _object_rest_target: ($) => simpleAssignmentTarget($),
 
     method_definition: ($) =>
       functionContext((async) =>
@@ -1324,6 +1297,11 @@ module.exports = grammar({
     _semicolon: () => choice(sym('_automatic_semicolon'), ';'),
   },
 });
+
+/** @param {GrammarSymbols<'member_expression' | 'subscript_expression' | '_identifier' | 'parenthesized_expression'>} $ */
+function simpleAssignmentTarget($) {
+  return choice($.member_expression, $.subscript_expression, $._identifier, $.parenthesized_expression);
+}
 
 /**
  * @param {RuleOrLiteral} property
