@@ -47,8 +47,8 @@
   },
   "devDependencies": {
     "@babel/parser": "8.1.7",
-    "@semantic-release/commit-analyzer": "13.0.1",
-    "@semantic-release/release-notes-generator": "14.1.1",
+    "@semantic-release/commit-analyzer": "14.0.0",
+    "@semantic-release/release-notes-generator": "15.0.1",
     "@tsconfig/bun": "1.0.12",
     "@types/bun": "1.5.0",
     "@vitest/browser-playwright": "5.1.2",
