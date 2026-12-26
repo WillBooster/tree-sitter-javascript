@@ -1156,7 +1156,7 @@ module.exports = grammar({
         '{',
         repeat(
           choice(
-            seq(field('member', $.method_definition), optional(';')),
+            field('member', $.method_definition),
             seq(field('member', $.field_definition), $._semicolon),
             field('member', $.class_static_block),
             ';'
