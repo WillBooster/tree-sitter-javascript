@@ -54,7 +54,7 @@
     "@vitest/browser-playwright": "5.1.2",
     "@willbooster/oxlint-config": "1.4.9",
     "@willbooster/wb": "24.6.0",
-    "@willbooster/web-tree-sitter": "53.0.0",
+    "@willbooster/web-tree-sitter": "57.0.1",
     "acorn": "8.19.2",
     "acorn-jsx": "5.3.2",
     "lefthook": "2.3.3",
@@ -68,7 +68,7 @@
     "wrangler": "4.156.0"
   },
   "peerDependencies": {
-    "@willbooster/web-tree-sitter": "^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.0"
+    "@willbooster/web-tree-sitter": ">=56.0.0"
   },
   "peerDependenciesMeta": {
     "@willbooster/web-tree-sitter": {
