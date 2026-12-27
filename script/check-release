@@ -18,3 +18,52 @@ const notesGenerator = config.plugins.find(([name]) => name === '@semantic-relea
 assert(analyzer && notesGenerator);
 assert.equal(await analyzeCommits(analyzer[1], context), 'minor');
 assert.match(await generateNotes(notesGenerator[1], context), /verify release behavior/);
+
+const { mkdtemp, mkdir, writeFile, readFile, rm } = await import('node:fs/promises');
+const path = await import('node:path');
+const { prepare, verifyConditions } = await import('@willbooster/wb/release-plugin');
+await mkdir('.tmp', { recursive: true });
+const fixture = await mkdtemp(path.resolve('.tmp/release-check-'));
+try {
+  await mkdir(path.join(fixture, 'script'));
+  await mkdir(path.join(fixture, 'bin'));
+  const log = path.join(fixture, 'commands');
+  await writeFile(path.join(fixture, 'package.json'), JSON.stringify({ name: 'release-check' }));
+  await writeFile(path.join(fixture, 'script/build-release'), '#!/bin/sh\necho build "$@" >> "$CHECK_LOG"\n', { mode: 0o755 });
+  for (const command of ['npm', 'cargo']) {
+    await writeFile(path.join(fixture, 'bin', command), `#!/bin/sh\necho ${command} "$@" >> "$CHECK_LOG"\n`, { mode: 0o755 });
+  }
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const address = String(url);
+    if (address.startsWith('https://registry.npmjs.org/') || address.startsWith('https://crates.io/api/v1/crates/')) {
+      return new Response(undefined, { status: 404 });
+    }
+    if (address.includes('/releases?')) return Response.json([]);
+    if (address.endsWith('/releases') || address.includes('/releases/')) {
+      return Response.json({ id: 1, tag_name: 'v1.1.0', target_commitish: 'test-head', draft: true, body: '<!-- pending release -->', html_url: 'https://example.com/release' });
+    }
+    if (address.startsWith('https://token.example/')) return Response.json({ value: 'test' });
+    if (address === 'https://crates.io/api/v1/trusted_publishing/tokens') {
+      return options.method === 'DELETE' ? new Response(undefined, { status: 204 }) : Response.json({ token: 'test' });
+    }
+    throw new Error(`Unexpected request: ${address}`);
+  };
+  try {
+    const plugin = config.plugins.find(([name]) => name === '@willbooster/wb/release-plugin');
+    assert(plugin);
+    const env = { PATH: `${path.join(fixture, 'bin')}:/usr/bin:/bin`, CHECK_LOG: log, GITHUB_REPOSITORY: 'test/test', GITHUB_TOKEN: 'test', ACTIONS_ID_TOKEN_REQUEST_URL: 'https://token.example/', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'test' };
+    verifyConditions({ ...plugin[1], tagFormat: 'v${version}' }, { cwd: fixture, env });
+    await prepare(plugin[1], { cwd: fixture, env, logger: context.logger, nextRelease: { ...context.nextRelease, gitHead: 'test-head', notes: 'test' } });
+    const commands = await readFile(log, 'utf8');
+    assert.match(commands, /build 1\.1\.0/);
+    assert.match(commands, /npm publish --dry-run/);
+    assert.match(commands, /cargo publish --dry-run/);
+    assert.match(commands, /npm publish\n/);
+    assert.match(commands, /cargo publish -p/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+} finally {
+  await rm(fixture, { recursive: true, force: true });
+}
