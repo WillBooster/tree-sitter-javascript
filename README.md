@@ -104,9 +104,9 @@ the classic script grammar with `-Oz` (the module grammar is unchanged) when the
 cross-compilation, Wasm targets, custom CFLAGS, and explicitly selected non-Clang compilers retain the standard build.
 `LLVM_PROFDATA` can specify the matching profile converter.
 
-To refresh the profile, run `script/train-native-pgo <runtime-checkout> <language> <input-file>...` with a
-WillBooster/tree-sitter checkout containing the native PGO trainer. Use language symbol suffixes `javascript_script`.
-Train on representative input and evaluate performance on separate files.
+To refresh the bundled profile, check out WillBooster/tree-sitter at the version printed by `script/runtime-version`,
+then run `script/train-native-pgo <runtime-checkout> javascript_script examples/jquery.js`. The command also accepts
+multiple input files. Measure performance on separate files.
 
 ## Development
 
