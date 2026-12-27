@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+bun script/check-release
+bun wb test test/unit/browser/parse.test.ts test/unit/workers.test.ts
