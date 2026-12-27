@@ -615,7 +615,8 @@ module.exports = grammar({
 
     jsx_identifier: () => /[a-zA-Z_$][a-zA-Z\d_$]*-[a-zA-Z\d_$-]*/,
 
-    _jsx_identifier: ($) => choice(alias($.jsx_identifier, $.identifier), reserved('properties', $.identifier)),
+    _jsx_identifier: ($) =>
+      choice(alias(choice($.jsx_identifier, $.this), $.identifier), reserved('properties', $.identifier)),
 
     nested_identifier: ($) =>
       prec(
@@ -623,7 +624,7 @@ module.exports = grammar({
         seq(
           field(
             'object',
-            choice(reserved('properties', $.identifier), alias($.nested_identifier, $.member_expression))
+            choice($.this, reserved('properties', $.identifier), alias($.nested_identifier, $.member_expression))
           ),
           '.',
           field('property', alias(reserved('properties', $.identifier), sym('property_identifier')))
