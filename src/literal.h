@@ -61,23 +61,22 @@ static bool scan_jsx_text(TSLexer *lexer, TSSymbol symbol) {
 
 static bool scan_character_reference(TSLexer *lexer) {
     lexer->advance(lexer, false);
-    unsigned length = 0;
+    bool has_content = false;
     if (lexer->lookahead == '#') {
         lexer->advance(lexer, false);
         bool hex = lexer->lookahead == 'x' || lexer->lookahead == 'X';
         if (hex) lexer->advance(lexer, false);
-        unsigned max_length = hex ? 6 : 5;
-        while (length < max_length && reference_is_digit(lexer->lookahead, hex)) {
+        while (reference_is_digit(lexer->lookahead, hex)) {
+            has_content = true;
             lexer->advance(lexer, false);
-            length++;
         }
     } else {
-        while (length < 30 && is_ascii_letter(lexer->lookahead)) {
+        while (is_ascii_letter(lexer->lookahead)) {
+            has_content = true;
             lexer->advance(lexer, false);
-            length++;
         }
     }
-    return length > 0 && lexer->lookahead == ';';
+    return has_content && lexer->lookahead == ';';
 }
 
 static inline int hex_digit_value(int32_t c) {
