@@ -1,0 +1,45 @@
+=========================
+JSX member tag receivers
+=========================
+
+<this.Widget />;
+<this.ui.Card></this.ui.Card>;
+<ui.this this={this} />;
+<this />;
+<this:tag />;
+
+---
+
+(program
+  (expression_statement
+    (jsx_self_closing_element
+      name: (member_expression
+        object: (this)
+        property: (property_identifier))))
+  (expression_statement
+    (jsx_element
+      open_tag: (jsx_opening_element
+        name: (member_expression
+          object: (member_expression
+            object: (this)
+            property: (property_identifier))
+          property: (property_identifier)))
+      close_tag: (jsx_closing_element
+        name: (member_expression
+          object: (member_expression
+            object: (this)
+            property: (property_identifier))
+          property: (property_identifier)))))
+  (expression_statement
+    (jsx_self_closing_element
+      name: (member_expression
+        object: (identifier)
+        property: (property_identifier))
+      attribute: (jsx_attribute
+        (property_identifier)
+        (jsx_expression (this)))))
+  (expression_statement
+    (jsx_self_closing_element name: (identifier)))
+  (expression_statement
+    (jsx_self_closing_element
+      name: (jsx_namespace_name (identifier) (identifier)))))

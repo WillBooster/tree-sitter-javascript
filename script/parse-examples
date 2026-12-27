@@ -78,6 +78,7 @@ clone tibo669 https://github.com/Tibo669/Tibo669.github.io 95108eed4a88d3639a950
 # A build script that searches for HTML comments with a regular expression
 clone advanced-page-builder https://github.com/kai9987kai/Advanced-Page-Builder 88d6eea46c5ce24c5adae874349b0a449c9c4e7e \
   '/tools/build.mjs' # MIT
+clone scratch-www https://github.com/scratchfoundation/scratch-www ccf156b2470da0b02fd9d68ebfc4107d4d668e21 '/src/components/masonrygrid/masonrygrid.jsx' # AGPL-3.0
 
 files=$(mktemp)
 output=$(mktemp)
