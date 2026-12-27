@@ -601,7 +601,7 @@ module.exports = grammar({
     jsx_element: ($) =>
       seq(field('open_tag', $.jsx_opening_element), repeat($._jsx_child), field('close_tag', $.jsx_closing_element)),
 
-    html_character_reference: () => /&(#([xX][0-9a-fA-F]{1,6}|[0-9]{1,5})|[A-Za-z]{1,30});/,
+    html_character_reference: () => /&(#([xX][0-9a-fA-F]+|[0-9]+)|[A-Za-z]+);/,
 
     jsx_expression: ($) => seq('{', optional(choice($.expression, $.sequence_expression, $.spread_element)), '}'),
 
