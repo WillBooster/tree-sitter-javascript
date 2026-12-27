@@ -1,5 +1,7 @@
 #!/usr/bin/env bun
 import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { analyzeCommits } from '@semantic-release/commit-analyzer';
 import { generateNotes } from '@semantic-release/release-notes-generator';
 import config from '../.releaserc.json';
@@ -28,7 +30,18 @@ try {
   await mkdir(path.join(fixture, 'script'));
   await mkdir(path.join(fixture, 'bin'));
   const log = path.join(fixture, 'commands');
-  await writeFile(path.join(fixture, 'package.json'), JSON.stringify({ name: 'release-check' }));
+  await writeFile(path.join(fixture, 'package.json'), JSON.stringify({ name: 'release-check', version: '1.1.0' }));
+  const releaseRequire = createRequire(import.meta.resolve('semantic-release'));
+  const coreRequire = createRequire(releaseRequire.resolve('@semantic-release/core'));
+  const { cosmiconfig } = await import(coreRequire.resolve('cosmiconfig'));
+  const yamlPath = path.join(fixture, '.releaserc.yaml');
+  await writeFile(yamlPath, 'branches:\n  - main\n');
+  assert.deepEqual((await cosmiconfig('release').load(yamlPath)).config, { branches: ['main'] });
+  const npmRequire = createRequire(releaseRequire.resolve('@semantic-release/npm'));
+  const npmCli = path.join(path.dirname(npmRequire.resolve('npm/package.json')), 'bin/npm-cli.js');
+  const packed = spawnSync('node', [npmCli, 'pack', '--dry-run', '--ignore-scripts'], { cwd: fixture, encoding: 'utf8' });
+  assert.equal(packed.status, 0, packed.stderr);
+  assert.match(packed.stdout, /release-check-1\.1\.0\.tgz/);
   await writeFile(path.join(fixture, 'script/build-release'), '#!/bin/sh\necho build "$@" >> "$CHECK_LOG"\n', { mode: 0o755 });
   for (const command of ['npm', 'cargo']) {
     await writeFile(path.join(fixture, 'bin', command), `#!/bin/sh\necho ${command} "$@" >> "$CHECK_LOG"\n`, { mode: 0o755 });
