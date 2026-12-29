@@ -23,15 +23,11 @@ clone() {
     git init -q "$dir"
   fi
   git -C "$dir" config remote.origin.url "$url"
-  local filter=
-  if (($# > 0)); then
-    git -C "$dir" sparse-checkout set --no-cone "$@"
-    filter=--filter=blob:none
-  fi
+  git -C "$dir" sparse-checkout set --no-cone "$@"
   if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 ${filter:+"$filter"} origin "$commit"; then
+      if git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -51,7 +47,7 @@ cd "$(dirname "$0")/.."
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 # Node.js CommonJS tooling
-clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4 # Artistic-2.0
+clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4 '*.js' '*.jsx' '*.mjs' '*.cjs' # Artistic-2.0
 # HTTP servers and async middleware
 clone express https://github.com/expressjs/express 43fca52d28a422c8be48fd489cbd4f2d6152bab6 '/lib/**/*.js' # MIT
 clone koa https://github.com/koajs/koa 2862e789fc20232aa7ee30a4c99a71862cc8f580 '/lib/**/*.js' # MIT
