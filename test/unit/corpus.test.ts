@@ -6,7 +6,7 @@ describe.concurrent('Module and Script corpus', () => {
   for (const wasm of [false, true]) {
     testCommand(
       `parses with the ${wasm ? 'Wasm' : 'native'} build`,
-      ['script/tree-sitter', 'test', wasm ? '--wasm' : '--debug-build'],
+      ['script/tree-sitter', 'test', ...(wasm ? ['--wasm'] : [])],
       wasm ? 900_000 : 300_000,
       {
         check: (output) => {
