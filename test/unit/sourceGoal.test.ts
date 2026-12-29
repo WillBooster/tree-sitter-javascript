@@ -3,8 +3,6 @@ import path from 'node:path';
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { testCommand } from './run.js';
-
 await Parser.init();
 const moduleLanguage = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-javascript.wasm'));
 const scriptLanguage = await Language.load(path.join(import.meta.dirname, '../../tree-sitter-javascript_script.wasm'));
@@ -91,21 +89,6 @@ test('keeps the full serialized function nesting capacity in the Script language
     parser.delete();
   }
 });
-
-for (const wasm of [false, true]) {
-  testCommand(
-    `parses the Script corpus with the ${wasm ? 'Wasm' : 'native'} language`,
-    ['script/tree-sitter', 'test', '--grammar-path', 'grammars/script', ...(wasm ? ['--wasm'] : [])],
-    300_000,
-    {
-      check: (output) => {
-        expect(output).toContain('Script await identifiers and nested async functions');
-        expect(output).toMatch(/Total parses: [1-9]\d*;/);
-        expect(output).toContain('failed parses: 0;');
-      },
-    }
-  );
-}
 
 test('combines Script identifiers, generator computed names, and nested async initializers', () => {
   const parser = new Parser().setLanguage(scriptLanguage);

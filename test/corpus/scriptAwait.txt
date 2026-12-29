@@ -1,5 +1,6 @@
 ==================
 Script await identifiers and nested async functions
+:language(javascript_script)
 ==================
 await
 value;
@@ -25,6 +26,7 @@ last;
 
 =======================================
 Script await calls across line breaks
+:language(javascript_script)
 =======================================
 
 await
