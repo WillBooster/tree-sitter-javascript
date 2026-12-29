@@ -1,6 +1,21 @@
+import { expect } from 'vitest';
+
 import { testCommand } from './run.js';
 
-testCommand('parses the corpus in test/corpus as expected', ['script/tree-sitter', 'test'], 300_000);
+for (const wasm of [false, true]) {
+  testCommand(
+    `parses the Module and Script corpus with the ${wasm ? 'Wasm' : 'native'} build`,
+    ['script/tree-sitter', 'test', wasm ? '--wasm' : '--debug-build'],
+    wasm ? 900_000 : 300_000,
+    {
+      check: (output) => {
+        expect(output).toContain('Script await identifiers and nested async functions');
+        expect(output).toMatch(/Total parses: [1-9]\d*;/);
+        expect(output).toContain('failed parses: 0;');
+      },
+    }
+  );
+}
 
 testCommand(
   'compiles both scanners as C11',

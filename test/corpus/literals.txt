@@ -226,6 +226,8 @@ JSX with a bare ampersand
 
 ===============================================
 Whitespace before JSX attribute entities
+:language(javascript)
+:language(javascript_script)
 ===============================================
 
 const a = <X title=" &amp;"/>;
@@ -250,3 +252,16 @@ const b = <X title=' 	&#x20;'/>;
         attribute: (jsx_attribute
           (property_identifier)
           (string (string_fragment) (html_character_reference)))))))
+
+===============================================
+Legacy decimal fractions and exponents
+:language(javascript_script)
+===============================================
+
+[008.5, 0009e+2, 00178.5e-2];
+
+----
+
+(program
+  (expression_statement
+    (array (number) (number) (number))))
