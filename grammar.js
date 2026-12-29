@@ -137,7 +137,6 @@ module.exports = grammar({
 
   inline: ($) => [
     $._call_signature,
-    $._expressions,
     $._semicolon,
     $._reserved_identifier,
     $._jsx_child,
@@ -605,7 +604,7 @@ module.exports = grammar({
 
     html_character_reference: () => /&(#([xX][0-9a-fA-F]+|[0-9]+)|[A-Za-z]+);/,
 
-    jsx_expression: ($) => seq('{', optional(choice($.expression, $.sequence_expression, $.spread_element)), '}'),
+    jsx_expression: ($) => seq('{', optional(choice($._expressions, $.spread_element)), '}'),
 
     _jsx_child: ($) => choice(sym('jsx_text'), $.html_character_reference, $._jsx_element, $.jsx_expression),
 
@@ -959,7 +958,7 @@ module.exports = grammar({
         )
       ),
 
-    sequence_expression: ($) => prec.right(commaSep1($.expression)),
+    sequence_expression: ($) => seq($.expression, repeat1(seq(',', $.expression))),
 
     string: ($) =>
       choice(

@@ -3077,11 +3077,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "expression"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "sequence_expression"
+                  "name": "_expressions"
                 },
                 {
                   "type": "SYMBOL",
@@ -6322,33 +6318,29 @@
       }
     },
     "sequence_expression": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "expression"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": ","
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "expression"
-                }
-              ]
-            }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "expression"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "SYMBOL",
+                "name": "expression"
+              }
+            ]
           }
-        ]
-      }
+        }
+      ]
     },
     "string": {
       "type": "CHOICE",
@@ -9227,7 +9219,6 @@
   ],
   "inline": [
     "_call_signature",
-    "_expressions",
     "_semicolon",
     "_reserved_identifier",
     "_jsx_child",
