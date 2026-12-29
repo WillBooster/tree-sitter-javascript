@@ -7798,7 +7798,7 @@
                               "members": [
                                 {
                                   "type": "SYMBOL",
-                                  "name": "_field_initializer"
+                                  "name": "_initializer"
                                 },
                                 {
                                   "type": "SYMBOL",
@@ -7846,7 +7846,7 @@
                               "members": [
                                 {
                                   "type": "SYMBOL",
-                                  "name": "_field_initializer"
+                                  "name": "_initializer"
                                 },
                                 {
                                   "type": "SYMBOL",
@@ -7893,7 +7893,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_field_initializer"
+                          "name": "_initializer"
                         },
                         {
                           "type": "SYMBOL",
@@ -7936,7 +7936,7 @@
                       "members": [
                         {
                           "type": "SYMBOL",
-                          "name": "_field_initializer"
+                          "name": "_initializer"
                         },
                         {
                           "type": "SYMBOL",
@@ -7952,23 +7952,6 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    "_field_initializer": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "="
-        },
-        {
-          "type": "FIELD",
-          "name": "value",
-          "content": {
-            "type": "SYMBOL",
-            "name": "expression"
-          }
         }
       ]
     },
@@ -9244,18 +9227,20 @@
   ],
   "inline": [
     "_call_signature",
-    "_formal_parameter",
     "_expressions",
     "_semicolon",
     "_reserved_identifier",
-    "_jsx_attribute",
     "_jsx_child",
     "_jsx_element",
     "_jsx_attribute_name",
     "_jsx_attribute_value",
     "_jsx_identifier",
     "_lhs_expression",
-    "_object_rest_target"
+    "_object_rest_target",
+    "_destructuring_pattern",
+    "_module_export_name",
+    "_from_clause",
+    "_augmented_assignment_lhs"
   ],
   "supertypes": [
     "statement",
