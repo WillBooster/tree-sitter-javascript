@@ -45,6 +45,7 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
+# Node.js CommonJS tooling
 # The root manifest keeps npm's test snapshots inside their own package during test layout checks.
 clone cli https://github.com/npm/cli 0c3b82a9a612c3f9399d35c28c86708b1f8ea7d4 \
   '/package.json' '*.js' '*.jsx' '*.mjs' '*.cjs' # Artistic-2.0
