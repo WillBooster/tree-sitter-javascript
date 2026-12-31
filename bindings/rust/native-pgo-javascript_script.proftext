@@ -27,11 +27,10 @@ scanner.c:bytes_equal
 
 scanner.c:check_resource_binding_word
 # Func Hash:
-14233495218046498911
+17531715841532979461
 # Num Counters:
-9
+8
 # Counter Values:
-0
 0
 0
 0
@@ -96,32 +95,30 @@ scanner.c:function_context_async
 
 scanner.c:function_context_deserialize
 # Func Hash:
-10529076136160956755
+45786906010769
 # Num Counters:
-6
+3
 # Counter Values:
 48243
-48221
-48221
-0
-0
+22
 0
 
 scanner.c:function_context_enter
 # Func Hash:
-6877550800376484116
+13250028171574858745
 # Num Counters:
-5
+6
 # Counter Values:
 561
 0
 0
+2
 0
 0
 
 scanner.c:function_context_generator
 # Func Hash:
-1550
+99227
 # Num Counters:
 3
 # Counter Values:
@@ -131,11 +128,12 @@ scanner.c:function_context_generator
 
 scanner.c:function_context_leave
 # Func Hash:
-2930361982576273
+11554669413439345504
 # Num Counters:
-5
+6
 # Counter Values:
 561
+0
 0
 0
 0
@@ -262,84 +260,9 @@ scanner.c:is_line_terminator
 0
 0
 
-scanner.c:is_non_statement_reserved_word
-# Func Hash:
-4507953606873331105
-# Num Counters:
-25
-# Counter Values:
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-
-scanner.c:is_reserved_statement_keyword
-# Func Hash:
-12541181086657348813
-# Num Counters:
-36
-# Counter Values:
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-0
-
 scanner.c:is_reserved_word
 # Func Hash:
-1551
+19458657686616
 # Num Counters:
 3
 # Counter Values:
