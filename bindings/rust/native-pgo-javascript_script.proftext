@@ -262,10 +262,12 @@ scanner.c:is_line_terminator
 
 scanner.c:is_reserved_word
 # Func Hash:
-19458657686616
+15001954626288246606
 # Num Counters:
-3
+5
 # Counter Values:
+0
+0
 0
 0
 0

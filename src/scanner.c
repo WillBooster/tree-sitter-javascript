@@ -797,19 +797,16 @@ static bool scan_binding_end(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool is_reserved_word(const char *name, unsigned length) {
-#define RESERVED(word) {sizeof(word) - 1, word}
-    static const struct { uint8_t length; char text[sizeof("instanceof")]; } words[] = {
-        RESERVED("break"), RESERVED("case"), RESERVED("catch"), RESERVED("class"), RESERVED("const"),
-        RESERVED("continue"), RESERVED("debugger"), RESERVED("default"), RESERVED("delete"), RESERVED("do"),
-        RESERVED("else"), RESERVED("enum"), RESERVED("export"), RESERVED("extends"), RESERVED("false"),
-        RESERVED("finally"), RESERVED("for"), RESERVED("function"), RESERVED("if"), RESERVED("import"),
-        RESERVED("in"), RESERVED("instanceof"), RESERVED("new"), RESERVED("null"), RESERVED("return"),
-        RESERVED("super"), RESERVED("switch"), RESERVED("this"), RESERVED("throw"), RESERVED("true"),
-        RESERVED("try"), RESERVED("typeof"), RESERVED("var"), RESERVED("void"), RESERVED("while"), RESERVED("with"),
-    };
-#undef RESERVED
-    for (unsigned i = 0; i < sizeof(words) / sizeof(words[0]); i++) {
-        if (word_equals(name, length, words[i].text, words[i].length)) return true;
+    static const char words[] =
+        "break case catch class const continue debugger default delete do else enum export extends "
+        "false finally for function if import in instanceof new null return super switch this throw "
+        "true try typeof var void while with";
+    const char *word = words;
+    for (const char *end = words; ; end++) {
+        if (*end > ' ') continue;
+        if (word_equals(name, length, word, (unsigned)(end - word))) return true;
+        if (!*end) break;
+        word = end + 1;
     }
     return false;
 }
