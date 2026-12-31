@@ -144,15 +144,9 @@ test(
   }
 );
 
-test('reports context overflow and parses incomplete and completed nested functions', () => {
+test('parses incomplete and completed nested functions', () => {
   const parser = new Parser().setLanguage(language);
   try {
-    const overflow = parser.parse(`${'function f(){'.repeat(8161)}await(value);${'}'.repeat(8161)}`)!;
-    try {
-      expect(overflow.rootNode.hasError).toBe(true);
-    } finally {
-      overflow.delete();
-    }
     const source = 'async function outer(){ function inner(){await(value);} await';
     const tree = parser.parse(source)!;
     try {

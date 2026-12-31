@@ -45,8 +45,6 @@ enum TokenType {
 };
 
 static bool is_reserved_word(const char *name, unsigned length);
-static bool is_reserved_statement_keyword(const char *word, unsigned length);
-static bool is_non_statement_reserved_word(const char *word, unsigned length);
 static bool scan_html_comment_line(TSLexer *lexer);
 static bool scan_expression_trivia(TSLexer *lexer, bool *saw_newline, bool skip_contents);
 
@@ -521,7 +519,7 @@ static bool check_resource_binding_word(TSLexer *lexer, const char *word, unsign
         bool scanned_content = false;
         return scan_whitespace_and_comments(lexer, &scanned_content, true, false) != REJECT && lexer->lookahead == '=';
     }
-    return !word_len || (!WORD_EQ(word, word_len, "enum") && !is_reserved_word(word, word_len));
+    return !word_len || !is_reserved_word(word, word_len);
 }
 
 static bool scan_identifier_unicode_escape(TSLexer *lexer, uint32_t *code_point) {
@@ -799,38 +797,18 @@ static bool scan_binding_end(Scanner *scanner, TSLexer *lexer) {
 }
 
 static bool is_reserved_word(const char *name, unsigned length) {
-    return is_reserved_statement_keyword(name, length) || is_non_statement_reserved_word(name, length);
-}
-
-static bool is_reserved_statement_keyword(const char *word, unsigned length) {
-    switch (length) {
-        case 2: return WORD_EQ(word, length, "do") || WORD_EQ(word, length, "if");
-        case 3: return WORD_EQ(word, length, "for") || WORD_EQ(word, length, "try") || WORD_EQ(word, length, "var");
-        case 4: return WORD_EQ(word, length, "case") || WORD_EQ(word, length, "else") || WORD_EQ(word, length, "with");
-        case 5:
-            return WORD_EQ(word, length, "break") || WORD_EQ(word, length, "catch") || WORD_EQ(word, length, "const") ||
-                   WORD_EQ(word, length, "throw") || WORD_EQ(word, length, "while");
-        case 6: return WORD_EQ(word, length, "export") || WORD_EQ(word, length, "return") || WORD_EQ(word, length, "switch");
-        case 7: return WORD_EQ(word, length, "default") || WORD_EQ(word, length, "finally");
-        case 8: return WORD_EQ(word, length, "continue") || WORD_EQ(word, length, "debugger");
-        default: return false;
+    static const char words[] =
+        "break case catch class const continue debugger default delete do else enum export extends "
+        "false finally for function if import in instanceof new null return super switch this throw "
+        "true try typeof var void while with";
+    const char *word = words;
+    for (const char *end = words; ; end++) {
+        if (*end > ' ') continue;
+        if (word_equals(name, length, word, (unsigned)(end - word))) return true;
+        if (!*end) break;
+        word = end + 1;
     }
-}
-
-static bool is_non_statement_reserved_word(const char *word, unsigned length) {
-    switch (length) {
-        case 2: return WORD_EQ(word, length, "in");
-        case 3: return WORD_EQ(word, length, "new");
-        case 4:
-            return WORD_EQ(word, length, "null") || WORD_EQ(word, length, "this") || WORD_EQ(word, length, "true") ||
-                   WORD_EQ(word, length, "void");
-        case 5: return WORD_EQ(word, length, "class") || WORD_EQ(word, length, "false") || WORD_EQ(word, length, "super");
-        case 6: return WORD_EQ(word, length, "delete") || WORD_EQ(word, length, "import") || WORD_EQ(word, length, "typeof");
-        case 7: return WORD_EQ(word, length, "extends");
-        case 8: return WORD_EQ(word, length, "function");
-        case 10: return WORD_EQ(word, length, "instanceof");
-        default: return false;
-    }
+    return false;
 }
 
 static bool scan_export_default(TSLexer *lexer) {
