@@ -798,7 +798,7 @@ static bool scan_binding_end(Scanner *scanner, TSLexer *lexer) {
 
 static bool is_reserved_word(const char *name, unsigned length) {
 #define RESERVED(word) {sizeof(word) - 1, word}
-    static const struct { uint8_t length; char text[10]; } words[] = {
+    static const struct { uint8_t length; char text[sizeof("instanceof")]; } words[] = {
         RESERVED("break"), RESERVED("case"), RESERVED("catch"), RESERVED("class"), RESERVED("const"),
         RESERVED("continue"), RESERVED("debugger"), RESERVED("default"), RESERVED("delete"), RESERVED("do"),
         RESERVED("else"), RESERVED("enum"), RESERVED("export"), RESERVED("extends"), RESERVED("false"),
