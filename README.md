@@ -29,9 +29,9 @@ recovery produces may change; such changes are released as new major versions.
 
 The npm package ships two languages for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter), which runs in Node.js, Bun,
-browsers, and Cloudflare Workers. The parser carries the ABI number of WillBooster/tree-sitter (`0x57420018`), so it
-requires that runtime ABI. The upstream runtime rejects it. This package is tested with runtime 62.0.6, and its
-optional peer dependency requires 62.0.3 or later. In Node.js and Bun, load it from
+browsers, and Cloudflare Workers. The parser carries the ABI number of WillBooster/tree-sitter (`0x57420019`), so it
+requires that runtime ABI. The upstream runtime rejects it. This package is tested with runtime 63.0.0, and its
+optional peer dependency requires 63.0.0 or later. In Node.js and Bun, load it from
 the package. Choose `tree-sitter-javascript.wasm` for the Module goal, or
 `tree-sitter-javascript_script.wasm` for the Script goal. The source goal comes from the host or file type;
 `.mjs` uses Module and `.cjs` uses Script, while `.js` depends on the host. For example, `await\nvalue` is one
@@ -84,10 +84,10 @@ array/formal and object-rest extension hooks. Their external scanners can includ
 characters and JSX text for the tokens they pass it. The crate ships `tree-sitter.json` too.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-javascript) and the
-[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version 62.0.3 or later. The tested version is 62.0.6:
+[willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter) runtime, version 63.0.0 or later. The tested version is 63.0.0:
 
 ```sh
-cargo add willbooster-tree-sitter@62.0.6 --rename tree-sitter
+cargo add willbooster-tree-sitter@63.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-javascript --rename tree-sitter-javascript
 ```
 
@@ -144,9 +144,6 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
   run to install Chromium;
 - a check that `package.json` and `Cargo.lock` lock the same WillBooster/tree-sitter runtime version
   (`test/unit/runtimeVersion.test.ts`).
-
-The tests and `script/parse-examples` compile the parser into `.tmp/tree-sitter-lib` instead of the CLI's cache shared
-by every checkout, and `mise.toml` sets `TREE_SITTER_LIBDIR` to it for any other command run in the checkout.
 
 CI also runs these tests on Linux arm64, where the Rust binding compiles the parser natively, and fuzzes the
 parser with libFuzzer and sanitizers (`.github/workflows/robustness.yml`).
